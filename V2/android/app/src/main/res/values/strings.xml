@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xiaoan_screen_service_label">小安屏幕操作</string>
+    <string name="xiaoan_screen_service_desc">小安在你同意或向家人发出需求后，按目标读取当前屏幕并执行点击、返回、打开系统设置等操作。涉及支付、密码、验证码、删除、安装等敏感操作时会自动停止；屏幕上会一直显示“停止”按钮，可随时停止。</string>
+</resources>

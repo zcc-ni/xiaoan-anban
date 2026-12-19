@@ -1,0 +1,53 @@
+{
+  "suite": "B30 synthetic event tool self-test",
+  "version": "B-r2",
+  "startedAt": "2026-12-18T16:14:30Z",
+  "durationSeconds": 21.594,
+  "testsRun": 10,
+  "passed": 10,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "outcomes": [
+    {
+      "test": "__main__.SyntheticToolTests.test_create_normal_and_urgent_and_inbox",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_default_generated_event_ids_are_unique",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_duplicate_local_event_id_is_rejected_without_network",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_empty_inbox_after_all_closed",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_missing_token_and_unknown_replay_fail_safely",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_privacy_options_reject_arbitrary_summary_and_token_arguments",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_replay_uses_exact_payload_and_does_not_duplicate",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_resolve_closes_only_target_and_keeps_urgent",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_revoke_closes_only_target_and_keeps_urgent",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.SyntheticToolTests.test_wrong_token_can_be_recovered_with_exact_replay",
+      "status": "PASS"
+    }
+  ]
+}

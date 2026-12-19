@@ -1,0 +1,101 @@
+{
+  "suite": "V2 B-side family web behavior (B51 / B-r4 V3 active services)",
+  "version": "B-r4",
+  "startedAt": "2026-12-19T04:53:53.320Z",
+  "durationSeconds": 0.051,
+  "testsRun": 18,
+  "passed": 18,
+  "failed": 0,
+  "outcomes": [
+    {
+      "test": "core: validates payload, pins open urgent, filters, V3 empty copy, priority and time",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "static: self-contained CSP page, memory token, V3 structure, disabled entries and responsive rules",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "connect: Bearer in memory, empty token rejected, urgent prompt before services, serial 2s polls",
+      "status": "PASS",
+      "durationMs": 12
+    },
+    {
+      "test": "V3 services: disabled entries have zero side effects and send no request",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "filters: all/open/followed persist across polls; expanded state follows reminder ID on reorder; scroll/focus kept",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "urgent prompt: shown before services whenever urgent open exists; jump selects all and focuses urgent card",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "empty states: only successful online empty shows 暂无需要处理的事; filter-empty copy stays distinct",
+      "status": "PASS",
+      "durationMs": 4
+    },
+    {
+      "test": "inline expand and follow-up: empty POST body, busy guard, 200 refresh keeps card expanded by ID",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "follow-up by ID after reorder never crosses items and only posts the selected reminder",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "404 collapses closed reminder detail and refreshes; unknown response refreshes to verify and never shows success",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "offline: keeps list/filter/expanded state/time and disables writes; recovery keeps filter and avoids duplicates",
+      "status": "PASS",
+      "durationMs": 4
+    },
+    {
+      "test": "offline with last empty list shows disconnect banner and hides empty state; recovery restores empty state",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "malformed list payload is treated as failure without wiping old cards",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "401 clears inaccessible list/details, shows login only, stops polling, and new token starts clean",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "hidden tab pauses polling; visible return refreshes immediately keeping filter",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "disconnect clears memory token and list and stops polling",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "keyboard: arrow/home/end keys switch filters and keep focus on selected native button",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "responsive static: centered max width, single-column stream, details grid and mobile rules without fixed wide widths",
+      "status": "PASS",
+      "durationMs": 0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.RealModePolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:26:01" hostname="LAPTOP-UDIVLFPB" time="0.003">
+  <properties/>
+  <testcase name="outcomeLabelsAreHumanFriendly" classname="com.xiaoan.v2.RealModePolicyTest" time="0.0"/>
+  <testcase name="completeRealConfigAndMicHasNoMissing" classname="com.xiaoan.v2.RealModePolicyTest" time="0.002"/>
+  <testcase name="humanErrorDoesNotExposeTechnicalTokens" classname="com.xiaoan.v2.RealModePolicyTest" time="0.0"/>
+  <testcase name="micPermissionMissingBlocksEvenWithCompleteConfig" classname="com.xiaoan.v2.RealModePolicyTest" time="0.0"/>
+  <testcase name="missingConfigAndMicKeepsBothInSummary" classname="com.xiaoan.v2.RealModePolicyTest" time="0.001"/>
+  <testcase name="missingModelFieldsAndTokenAreAllReported" classname="com.xiaoan.v2.RealModePolicyTest" time="0.0"/>
+  <testcase name="invalidServerAndNonHttpEndpointRejected" classname="com.xiaoan.v2.RealModePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

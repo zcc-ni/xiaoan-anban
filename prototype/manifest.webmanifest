@@ -1,0 +1,20 @@
+{
+  "name": "安伴 OldOmi",
+  "short_name": "安伴",
+  "description": "每天几分钟，知道爸妈过得好不好。纯软件、无硬件。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F1E7",
+  "theme_color": "#2F6B4F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

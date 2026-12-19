@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小安 V2 · 设计原型总览</title>
+<style>
+  :root {
+    --ink: #1c2a27; --muted: #5c6a64; --teal: #0e6b5c; --teal-deep: #0a4f44; --teal-soft: #e2f0eb;
+    --amber: #9a5b0a; --amber-soft: #fbf0dc; --red: #b42318; --red-soft: #fbe9e6;
+    --line: rgba(28, 42, 39, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1880px; color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: #ece7dc;
+  }
+  .board {
+    width: 1880px; min-height: 1000px; padding: 40px 44px 38px;
+    background:
+      radial-gradient(900px 420px at 2% -8%, rgba(204, 232, 224, 0.88), rgba(204, 232, 224, 0) 68%),
+      radial-gradient(860px 420px at 100% 0%, rgba(246, 228, 194, 0.92), rgba(246, 228, 194, 0) 70%),
+      linear-gradient(180deg, #fbf9f4 0%, #f2ede3 100%);
+  }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(140deg, #137c6b, #0a4a41); box-shadow: 0 10px 20px rgba(10, 79, 68, 0.24); }
+  .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.03em; line-height: 1.15; }
+  .brand-sub { margin-top: 3px; color: var(--muted); font-size: 12px; letter-spacing: 0.12em; }
+  .eyebrow { margin-top: 20px; color: var(--teal); font-size: 13px; font-weight: 800; letter-spacing: 0.16em; }
+  h1 { margin: 6px 0 0; font-size: 37px; line-height: 1.2; letter-spacing: 0.01em; }
+  .lead { margin: 9px 0 0; color: #43524d; font-size: 15px; line-height: 1.55; }
+  .head-right { flex: 0 0 auto; text-align: right; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .head-right b { display: block; color: var(--ink); font-size: 13.5px; }
+  .head-right .pill-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .pill { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 253, 248, 0.7); color: #4b5a54; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .pill.teal { border-color: rgba(14, 107, 92, 0.2); background: var(--teal-soft); color: var(--teal-deep); }
+  .pill.red { border-color: rgba(180, 35, 24, 0.18); background: var(--red-soft); color: var(--red); }
+
+  .screens { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 23px; }
+  .screen-card { min-width: 0; }
+  .shot {
+    overflow: hidden; border-radius: 24px; border: 1px solid rgba(28, 42, 39, 0.12);
+    background: #f6f1e7; box-shadow: 0 18px 38px -22px rgba(28, 42, 39, 0.38);
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  .caption { padding: 10px 5px 0; }
+  .caption-head { display: flex; align-items: baseline; gap: 6px; }
+  .caption-num { color: var(--teal); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; }
+  .caption h2 { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.35; }
+  .caption p { margin: 5px 0 0; color: var(--muted); font-size: 11.2px; line-height: 1.5; }
+  .caption .tag { display: inline-block; margin-top: 6px; padding: 2px 7px; border-radius: 6px; font-size: 9.8px; font-weight: 700; }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.teal { background: var(--teal-soft); color: var(--teal-deep); }
+  .tag.gray { background: #f0ede5; color: #5d6a64; }
+
+  .bottom { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; margin-top: 22px; }
+  .info { padding: 15px 17px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255, 253, 248, 0.78); box-shadow: 0 10px 24px rgba(28, 42, 39, 0.05); }
+  .info h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; font-size: 13px; font-weight: 800; }
+  .info h3 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  .info.red h3 .dot { background: var(--red); }
+  .info.amber h3 .dot { background: var(--amber); }
+  .info p { margin: 0; color: #4b5954; font-size: 11.5px; line-height: 1.6; }
+  .info code { padding: 1px 4px; border-radius: 4px; background: rgba(28, 42, 39, 0.07); font-size: 10.5px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; color: #6c7973; font-size: 11px; }
+  .foot strong { color: #3d4b45; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="head">
+    <div>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12.5" stroke="white" stroke-opacity=".35" stroke-width="1.4"/><path d="M8.5 15c1.9 0 1.9-4 3.8-4s1.9 8 3.8 8 1.9-6 3.8-6 1.9 2 3.1 2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">小安 V2</div>
+          <div class="brand-sub">静默语音守护 · DESIGN PROTOTYPE</div>
+        </div>
+      </div>
+      <div class="eyebrow">DESIGN PROTOTYPE · OVERVIEW</div>
+      <h1>一台手机，两种角色；安静守护，只在要紧时提醒。</h1>
+      <p class="lead">真实 Android 手机演示 · 老人端完整文字只留本机 · 子女端只看摘要 · 安全求助高优先级。</p>
+    </div>
+    <div class="head-right">
+      <b>V2 设计原型 v0.1 · 2026-12-18</b>
+      可点击原型：prototype/index.html
+      <div class="pill-row">
+        <span class="pill teal">两台真实 Android 手机</span>
+        <span class="pill">不再使用模拟器</span>
+        <span class="pill red">不诊断 · 紧急请拨 120</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screens">
+    <div class="screen-card">
+      <div class="shot"><img src="../../prototype/screenshots/01-role-select.png" alt="角色入口设计"></div>
+      <div class="caption">
+        <div class="caption-head"><span class="caption-num">01</span><h2>角色入口</h2></div>
+        <p>同一 APK 选择老人/子女；入口即说明“完整对话只留本机”。</p>
+        <span class="tag teal">单 APK 双角色</span>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="shot"><img src="../../prototype/screenshots/02-elder-home.png" alt="老人端守护首页设计"></div>
+      <div class="caption">
+        <div class="caption-head"><span class="caption-num">02</span><h2>老人端 · 守护</h2></div>
+        <p>手动开始/暂停；样例模式走通修灯、修好、拒绝、摔倒等场景。</p>
+        <span class="tag amber">样例模式明确标注</span>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="shot"><img src="../../prototype/screenshots/03-elder-timeline.png" alt="老人端本机记录设计"></div>
+      <div class="caption">
+        <div class="caption-head"><span class="caption-num">03</span><h2>老人端 · 本机记录</h2></div>
+        <p>完整逐句文字 + 时间轴只保存在这台手机，可回看原话。</p>
+        <span class="tag teal">SQLite · 不上传</span>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="shot"><img src="../../prototype/screenshots/04-settings.png" alt="连接与模型设置设计"></div>
+      <div class="caption">
+        <div class="caption-head"><span class="caption-num">04</span><h2>连接与模型</h2></div>
+        <p>真机填电脑局域网 IP（不是 10.0.2.2）；GPT 密钥只存手机本机。</p>
+        <span class="tag gray">真实手机配置</span>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="shot"><img src="../../prototype/screenshots/05-child-inbox.png" alt="子女端提醒列表设计"></div>
+      <div class="caption">
+        <div class="caption-head"><span class="caption-num">05</span><h2>子女端 · 提醒</h2></div>
+        <p>只看摘要、类别、优先级、状态和时间；可点“已跟进”。</p>
+        <span class="tag amber">只看摘要</span>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="shot"><img src="../../prototype/screenshots/06-child-urgent.png" alt="子女端紧急提醒设计"></div>
+      <div class="caption">
+        <div class="caption-head"><span class="caption-num">06</span><h2>子女端 · 紧急求助</h2></div>
+        <p>摔倒等安全求助进入红色紧急卡片与高优先级通知；不做医疗诊断。</p>
+        <span class="tag red">URGENT · 高优先级</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="info">
+      <h3><span class="dot"></span>真实手机演示</h3>
+      <p>两台 Android 实机与电脑连接同一 Wi-Fi；电脑后端监听 <code>0.0.0.0:8000</code>，App 服务端地址填电脑局域网 IP；不再使用雷电模拟器。</p>
+    </div>
+    <div class="info amber">
+      <h3><span class="dot"></span>数据只走必要的一步</h3>
+      <p>完整转写与时间轴只在老人手机；后端只收摘要/枚举/时间轴；子女端永远只有摘要，没有全文与音频。</p>
+    </div>
+    <div class="info red">
+      <h3><span class="dot"></span>可点击原型与自检</h3>
+      <p>直接打开 <code>prototype/index.html</code>：6 个样例场景、通知浮层、已跟进与空状态均可交互；脚本自检 23/23 通过。</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div><strong>小安 V2</strong> · 设计原型总览 v0.1 · 配套：PRD 总览图 / 用户流程与状态图 / 技术架构图</div>
+    <div>真实 Android 手机演示 · 2026-12-18</div>
+  </div>
+</div>
+</body>
+</html>

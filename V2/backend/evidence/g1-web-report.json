@@ -1,0 +1,56 @@
+{
+  "suite": "V2 B-side family web behavior",
+  "version": "B-r1",
+  "startedAt": "2026-12-18T16:02:53.425Z",
+  "durationSeconds": 0.01,
+  "testsRun": 9,
+  "passed": 9,
+  "failed": 0,
+  "outcomes": [
+    {
+      "test": "core validates payload, counts, prioritizes urgent and builds safe URL",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "HTML and JS stay self-contained, CSP-compatible, and token stays in memory",
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "test": "family page connects with Bearer, renders urgent first, and polls serially after 2s",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "failed poll keeps last successful list, marks offline, and recovers",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "malformed list payload is treated as failure without wiping old cards",
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "test": "follow-up posts an empty body, refreshes immediately, and handles closed 404",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "failed follow-up keeps card and re-enables retry",
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "test": "401 pauses polling, preserves old data, shows auth panel, and reconnect resets",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "hidden tab pauses polling and visibility resume polls immediately",
+      "status": "PASS",
+      "durationMs": 1
+    }
+  ]
+}

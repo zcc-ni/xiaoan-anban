@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f1e7;color:#173e32;font:21px/1.6 "Microsoft YaHei",sans-serif}
+.app-shell{max-width:580px;margin:auto;padding:32px 20px}
+header{display:flex;align-items:center;gap:14px;font-weight:bold;font-size:24px}
+small,footer{color:#586960;font-size:17px;font-weight:400}
+header small{margin-left:auto}
+main{margin-top:26px;padding:clamp(18px,5vw,36px);background:#fffefa;border-radius:28px;box-shadow:0 12px 48px #4539250a}
+h1{font-size:clamp(27px,6vw,36px);margin:10px 0 22px}
+button,input{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:inherit;margin:12px 0}
+button{cursor:pointer;background:#2f6b4f;color:white;font-weight:bold}
+button:hover{background:#23583f}
+input{border:1px solid #abbdb1;min-width:0}
+form{display:flex;gap:8px}
+form button{width:112px;flex:none}
+.plain,.plain:hover{background:#eef4eb;color:#23583f}
+footer{margin-top:20px}
+progress{width:100%;height:10px;accent-color:#2f6b4f}
+section{border-block:1px solid #deded2;overflow-wrap:anywhere}
+.hero{padding:0;overflow:hidden;background:#fffefa}
+.hero svg{display:block;background:#f7ead4}
+article{padding:12px clamp(18px,5vw,32px) 26px}
+article h1{margin-bottom:4px}
+article p{margin-top:0}
+.read{color:#30634b;background:transparent;padding:0;text-align:left;margin-bottom:24px}
+.read:hover{background:#eef4eb}
+[hidden]{display:none}
+label{display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer}
+input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:#2f6b4f}
+details,#preview{margin-top:18px;padding:14px;background:#f8f2e7;border-radius:16px;overflow-wrap:anywhere}
+details p,#preview p{white-space:pre-wrap}
+summary{cursor:pointer}
+h2{font-size:23px;margin:0}
+@media(max-width:480px){.app-shell{padding:16px 12px}header{font-size:22px}main{margin-top:16px}form{display:block}form button{width:100%}}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.GuardHandoffTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-19T12:35:31" hostname="LAPTOP-UDIVLFPB" time="0.002">
+  <properties/>
+  <testcase name="armThenTakeReturnsBaseOnce" classname="com.xiaoan.v2.GuardHandoffTest" time="0.001"/>
+  <testcase name="invalidBaseIsNotArmed" classname="com.xiaoan.v2.GuardHandoffTest" time="0.001"/>
+  <testcase name="resumePendingTracksServiceHandover" classname="com.xiaoan.v2.GuardHandoffTest" time="0.0"/>
+  <testcase name="disarmClearsPendingResume" classname="com.xiaoan.v2.GuardHandoffTest" time="0.0"/>
+  <testcase name="shouldPauseOnlyWhenGuardRunningAndNotAlreadyArmed" classname="com.xiaoan.v2.GuardHandoffTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

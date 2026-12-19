@@ -1,0 +1,86 @@
+{
+  "suite": "V2 B-side family web behavior (B40 redesign)",
+  "version": "B-r3",
+  "startedAt": "2026-12-19T02:56:39.627Z",
+  "durationSeconds": 0.047,
+  "testsRun": 15,
+  "passed": 15,
+  "failed": 0,
+  "outcomes": [
+    {
+      "test": "core: validates payload, pins open urgent, filters, empty copy and time text",
+      "status": "PASS",
+      "durationMs": 4
+    },
+    {
+      "test": "static: self-contained CSP page, memory token, palette and responsive rules",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "connect: Bearer in memory, empty token rejected, default all, urgent pinned, serial 2s polls",
+      "status": "PASS",
+      "durationMs": 6
+    },
+    {
+      "test": "filters: all/open/followed persist across polls and preserve scroll and focus",
+      "status": "PASS",
+      "durationMs": 5
+    },
+    {
+      "test": "urgent hint: other filter shows jump entry; jump switches to all and highlights urgent card",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "test": "empty states distinguish no reminders, empty pending filter and empty followed filter",
+      "status": "PASS",
+      "durationMs": 4
+    },
+    {
+      "test": "follow-up: empty POST body, busy guard, 200 refresh moves only target to followed in place",
+      "status": "PASS",
+      "durationMs": 4
+    },
+    {
+      "test": "follow-up 404 refreshes and removes closed item; failed follow-up keeps card and allows retry",
+      "status": "PASS",
+      "durationMs": 6
+    },
+    {
+      "test": "offline: keeps list/filter/scroll/focus, shows last update and retry, recovers without duplicates",
+      "status": "PASS",
+      "durationMs": 4
+    },
+    {
+      "test": "malformed list payload is treated as failure without wiping old cards",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "401 pauses polling, preserves old data, shows auth panel, and new token resets session",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "hidden tab pauses polling; visible return refreshes immediately keeping filter",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "disconnect clears memory token and list and stops polling",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "test": "keyboard: arrow/home/end keys switch filters and keep focus on selected native button",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "test": "responsive static: centered max width, single-column stream and mobile rules without fixed wide widths",
+      "status": "PASS",
+      "durationMs": 0
+    }
+  ]
+}

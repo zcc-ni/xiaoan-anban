@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.QuestionSafetyTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-19T11:38:39" hostname="LAPTOP-UDIVLFPB" time="0.05">
+  <properties/>
+  <testcase name="parsesOperateFlagAndForcesFalseWhenDangerous" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.005"/>
+  <testcase name="parsesPlainJsonReply" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.001"/>
+  <testcase name="alertRequestUsesFixedTemplateAndCarriesNoQuestionText" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.001"/>
+  <testcase name="pushDangerRetriesSameEventIdOn5xx" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.014"/>
+  <testcase name="extractJsonObjectHandlesEscapedQuotesAndLeadingText" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.002"/>
+  <testcase name="pushDangerDoesNotRetry4xxAndFailsWhenUnconfigured" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.004"/>
+  <testcase name="jsonWithoutAnswerGivesSafeFallback" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.002"/>
+  <testcase name="parsesFencedJsonAndBracesInsideAnswer" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.002"/>
+  <testcase name="localSignalsDetectRealDangerAndIgnoreHypotheticals" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.001"/>
+  <testcase name="plainTextReplyKeepsAnswerAndUsesLocalFallback" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.002"/>
+  <testcase name="modelFalseWinsForNormalAndHypotheticalQuestions" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.001"/>
+  <testcase name="missingOrStringDangerFallsBackToLocalSignals" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.001"/>
+  <testcase name="duplicateResultCountsAsAlreadyPushed" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.004"/>
+  <testcase name="pushDangerSendsFixedAlertAndParsesCreated" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.004"/>
+  <testcase name="friendlyErrorsHideTechnicalDetails" classname="com.xiaoan.v2.QuestionSafetyTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

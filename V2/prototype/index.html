@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小安 V2 · 静默语音守护 · 设计原型</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 30 30" fill="none">
+            <circle cx="15" cy="15" r="12.5" stroke="white" stroke-opacity=".35" stroke-width="1.4"/>
+            <path d="M8.5 15c1.9 0 1.9-4 3.8-4s1.9 8 3.8 8 1.9-6 3.8-6 1.9 2 3.1 2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">小安 <span>V2</span></div>
+          <div class="brand-desc">静默语音守护 · Android 设计原型</div>
+        </div>
+      </div>
+      <div class="top-pills">
+        <span class="top-pill teal">真实 Android 手机演示</span>
+        <span class="top-pill">设计原型 v0.1</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="phone-column">
+        <div class="phone" id="phone">
+          <div class="phone-camera" aria-hidden="true"></div>
+          <div class="phone-screen" id="phone-screen" data-screen="role">
+            <div class="status-bar" aria-hidden="true">
+              <span class="sb-time">09:41</span>
+              <span class="sb-icons">
+                <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="6" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="3.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="1" width="3" height="11" rx="1" fill="currentColor"/></svg>
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 4.5C5 1 11 1 15 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 7C6 4.8 10 4.8 12.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="10" r="1.4" fill="currentColor"/></svg>
+                <span class="battery"><span class="battery-level"></span></span>
+              </span>
+            </div>
+            <div class="app-view" id="app" aria-live="polite"></div>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="phone-caption">双角色单 APK · 设计基准 390 × 844</div>
+      </section>
+
+      <aside class="control-panel" aria-label="原型控制面板">
+        <section class="panel-card">
+          <div class="panel-eyebrow">INTERACTIVE PROTOTYPE</div>
+          <h2 class="panel-title">原型导航</h2>
+          <p class="panel-lead">这是在浏览器里演示的交互设计稿，不连接真实后端与 GPT。</p>
+          <nav class="nav-list" id="screen-nav">
+            <button type="button" class="nav-btn" data-nav="role"><span class="nav-num">01</span><span><b>角色入口</b><small>一台手机，两种角色</small></span></button>
+            <button type="button" class="nav-btn" data-nav="elder"><span class="nav-num">02</span><span><b>老人端 · 守护</b><small>开始 / 暂停 · 样例口述</small></span></button>
+            <button type="button" class="nav-btn" data-nav="timeline"><span class="nav-num">03</span><span><b>老人端 · 记录</b><small>本机完整文字时间轴</small></span></button>
+            <button type="button" class="nav-btn" data-nav="settings"><span class="nav-num">04</span><span><b>连接与模型设置</b><small>局域网地址 · GPT 配置</small></span></button>
+            <button type="button" class="nav-btn" data-nav="child"><span class="nav-num">05</span><span><b>子女端 · 提醒</b><small>只看摘要 · 已跟进</small></span></button>
+          </nav>
+        </section>
+
+        <section class="panel-card notes-card">
+          <div class="panel-eyebrow">SCREEN NOTES</div>
+          <div id="screen-notes"></div>
+        </section>
+
+        <section class="panel-card phone-tip">
+          <div class="tip-head">
+            <span class="tip-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="7" y="2.5" width="10" height="19" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <h3>真实手机演示</h3>
+          </div>
+          <p>两台 Android 实机 + 同一 Wi-Fi + 电脑后端；不再使用雷电模拟器。服务端地址填电脑局域网 IP（如 <code>http://192.168.1.163:8000</code>），不要填 <code>10.0.2.2</code>。</p>
+          <ul>
+            <li>老人端：点“开始守护”，允许麦克风 / 通知权限。</li>
+            <li>子女端：点“开始接收”，保持前台服务运行。</li>
+            <li>样例模式明确标注，不伪装真实 GPT 调用。</li>
+          </ul>
+        </section>
+
+        <button type="button" class="reset-btn" id="reset-demo">重置演示数据</button>
+      </aside>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

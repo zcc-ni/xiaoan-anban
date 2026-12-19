@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.ScreenPolicyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-19T11:38:39" hostname="LAPTOP-UDIVLFPB" time="0.014">
+  <properties/>
+  <testcase name="agentWithoutAccessibilityAsksToEnableItInsteadOfOperating" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.011"/>
+  <testcase name="sensitiveGoalsAreRefusedBeforeTouchingScreen" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <testcase name="tapValidationRejectsSensitiveTargetsPasswordsAndStaleIds" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="parsesWhitelistedActionFromPlainOrFencedJson" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <testcase name="sensitiveScreenTextStopsAgent" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="controlStateIsSingleFlightAndStopResets" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <testcase name="localOperateFallbackOnlyForPhoneOperationRequests" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <testcase name="openSettingsOnlyAllowsWhitelistedSettings" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="setTextValidationRejectsPasswordAndSensitiveInput" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.GptParserTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-19T12:50:20" hostname="LAPTOP-UDIVLFPB" time="0.05">
+  <properties/>
+  <testcase name="zeroDurationNoAudioPlaceholderIsRecognitionFailure" classname="com.xiaoan.v2.GptParserTest" time="0.021"/>
+  <testcase name="realSpeechContainingAudioWordsIsNotRejectedBySingleWordRule" classname="com.xiaoan.v2.GptParserTest" time="0.004"/>
+  <testcase name="missingTimingIsDistributedWithinSegment" classname="com.xiaoan.v2.GptParserTest" time="0.002"/>
+  <testcase name="placeholderWithFabricatedPositiveTimingIsStillRecognitionFailure" classname="com.xiaoan.v2.GptParserTest" time="0.001"/>
+  <testcase name="safetyWithDenyIsStillUrgentAndFixedMinimalTemplate" classname="com.xiaoan.v2.GptParserTest" time="0.002"/>
+  <testcase name="parsesTranscriptAndRawFieldsWithoutUsingModelSummary" classname="com.xiaoan.v2.GptParserTest" time="0.001"/>
+  <testcase name="realSpeechMentioningPlaceholderPhraseInsideLongerSentenceIsAccepted" classname="com.xiaoan.v2.GptParserTest" time="0.0"/>
+  <testcase name="transcriptTimesAreClampedToSegment" classname="com.xiaoan.v2.GptParserTest" time="0.0"/>
+  <testcase name="noAudioMetadataFlagIsRecognitionFailureEvenWithTimedText" classname="com.xiaoan.v2.GptParserTest" time="0.001"/>
+  <testcase name="bareNoAudioPlaceholdersWithoutTimingAreRecognitionFailure" classname="com.xiaoan.v2.GptParserTest" time="0.013"/>
+  <testcase name="invalidJsonOrMissingTranscriptIsVisibleFailure" classname="com.xiaoan.v2.GptParserTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>小安 · 家里的事</title>
+  <link rel="stylesheet" href="/family/styles.css">
+  <script src="/family/family-core.js" defer></script>
+  <script src="/family/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <main>
+      <section id="auth-panel" class="auth-wrap" aria-labelledby="auth-title">
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 30 30" width="24" height="24" fill="none">
+              <path d="M8.5 15c1.9 0 1.9-4 3.8-4s1.9 8 3.8 8 1.9-6 3.8-6 1.9 2 3.1 2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <strong>小安 V2</strong>
+            <span class="brand-pill">静默语音守护</span>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <p class="eyebrow">子女端 · 家庭</p>
+          <h1 id="auth-title">家里的事</h1>
+          <p id="auth-lead" class="auth-lead">输入家庭 Token，查看家庭提醒与家里的事。</p>
+          <form id="auth-form" class="auth-form" autocomplete="off" novalidate>
+            <label id="token-label" for="family-token">家庭 Token</label>
+            <div class="input-row">
+              <input id="family-token" name="family-token" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入家庭 Token" required>
+              <button id="connect-btn" class="btn primary" type="submit">连接</button>
+            </div>
+            <p id="auth-error" class="inline-error" role="alert" hidden></p>
+          </form>
+          <p class="auth-note">只看摘要，完整对话留在老人手机。</p>
+        </div>
+      </section>
+
+      <section id="dashboard" hidden aria-label="家里的事">
+        <header class="app-header">
+          <div class="title-block">
+            <p class="eyebrow">子女端 · 家庭</p>
+            <h1>家里的事</h1>
+          </div>
+        </header>
+
+        <div class="connection-bar">
+          <div class="connection-status">
+            <span id="connection-dot" class="status-dot" aria-hidden="true"></span>
+            <div>
+              <strong id="connection-label">等待连接</strong>
+              <p id="last-success">尚未更新</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="offline-banner" class="banner warning" role="status" hidden>
+          <span class="banner-mark" aria-hidden="true">!</span>
+          <div class="banner-copy">
+            <strong id="offline-title">连接中断 · 保留上次列表</strong>
+            <p id="offline-detail">正在自动重连……</p>
+          </div>
+          <button id="offline-retry-btn" class="btn subtle banner-retry" type="button">立即重试</button>
+        </div>
+
+        <div id="urgent-hint" class="banner urgent-hint" role="alert" hidden>
+          <span class="banner-mark urgent-mark" aria-hidden="true">!</span>
+          <div class="banner-copy">
+            <strong id="urgent-hint-title">有紧急待跟进提醒，请立即联系确认。</strong>
+            <p id="urgent-hint-detail">情况紧急请拨打 120。小安不做医疗诊断。</p>
+          </div>
+          <button id="urgent-jump-btn" class="link-btn" type="button">查看</button>
+        </div>
+
+        <div class="service-box" aria-label="主动服务">
+          <div class="service-group" role="group" aria-label="委托">
+            <button id="service-delegate" class="service-item" type="button" aria-expanded="false" aria-controls="assist">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q6 3 0 7m2 3q4 1 4 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="service-copy">
+                <strong>请小安帮忙</strong>
+                <span>给家人发建议、清单或协助打开手机设置</span>
+              </span>
+              <span id="notice-delegate" class="notice">开始协助</span>
+            </button>
+            <form id="assist" hidden autocomplete="off">
+              <div id="assist-fields">
+                <label>老人端「设置 → 家人协助」生成的协助码
+                  <input id="assist-code" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="8 位数字">
+                </label>
+                <label>想帮家人做什么？
+                  <input id="assist-text" required maxlength="200" placeholder="说说家人遇到什么问题，想得到什么帮助">
+                </label>
+                <small>预览会将这句话发送给 Custom 模型并保存在家庭后端。请勿输入隐私信息。</small>
+              </div>
+              <section id="assist-plan" hidden>
+                <strong id="plan-title"></strong>
+                <p id="plan-guide"></p>
+              </section>
+              <p id="assist-status" role="status"></p>
+              <button id="assist-next" class="btn primary" type="submit">AI 预览</button>
+              <button id="assist-cancel" class="btn subtle" type="button" hidden>撤回</button>
+            </form>
+          </div>
+          <div class="service-group" role="group" aria-label="决定">
+            <button id="service-decision" class="service-item" type="button" disabled aria-disabled="true" aria-label="需要我决定的事：帮家人看商品，给出建议，暂未开放" aria-describedby="notice-decision">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <path d="M4 7h16l1 14H3ZM8 10V6a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="service-copy">
+                <strong>需要我决定的事</strong>
+                <span>帮家人看商品，给出建议</span>
+              </span>
+              <span id="notice-decision" class="notice">暂未开放</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h2>家庭提醒</h2>
+          <span class="mask-pill">只看摘要</span>
+        </div>
+
+        <div class="filter-row" id="filter-row" role="tablist" aria-label="提醒筛选">
+          <button id="filter-all" class="filter-btn active" type="button" role="tab" aria-selected="true" data-filter="all">全部</button>
+          <button id="filter-open" class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="open">待跟进</button>
+          <button id="filter-followed" class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="followed">已跟进</button>
+        </div>
+
+        <p id="action-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+
+        <section id="loading-state" class="state-card" aria-live="polite">
+          <p class="eyebrow">正在连接</p>
+          <h2>正在获取家庭提醒…</h2>
+          <p>首次同步完成后，会在这里显示提醒。</p>
+        </section>
+
+        <section id="empty-state" class="empty-state" hidden>
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 15 18 15 18 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9.5 19.5a2.6 2.6 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="17.5" cy="16" r="2.4" fill="currentColor"/>
+              <circle cx="17.5" cy="16" r="3" stroke="#fffdf8" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <h2 id="empty-title">暂无需要处理的事</h2>
+          <p id="empty-desc">收到的家庭提醒会显示在这里。</p>
+        </section>
+
+        <div id="reminder-list" class="reminder-list" role="list" aria-label="家庭提醒列表" hidden></div>
+
+        <p id="page-note" class="page-note">已跟进只表示你处理过这条提醒。</p>
+
+        <p class="privacy-foot">
+          <svg class="inline-icon" viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true">
+            <rect x="4.2" y="8.6" width="11.6" height="8.2" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M6.8 8.4V6.5a3.2 3.2 0 0 1 6.4 0v1.9M10 12v1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>小安只提供摘要 · 完整对话留在老人手机</span>
+        </p>
+
+        <footer class="secondary-tools">
+          <span id="tool-count" class="tool-count">共 0 条</span>
+          <div class="tool-actions">
+            <button id="refresh-btn" class="text-btn" type="button">刷新提醒</button>
+            <button id="disconnect-btn" class="text-btn" type="button">断开连接</button>
+          </div>
+          <span class="version-note">安伴 V2 · B-r4</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <noscript>
+    <p class="noscript-warning">此页面需要启用 JavaScript 才能连接后端并查看家庭提醒。</p>
+  </noscript>
+</body>
+</html>

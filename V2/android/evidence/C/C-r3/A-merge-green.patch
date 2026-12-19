@@ -1,0 +1,3941 @@
+diff --git a/V2/android/app/src/main/java/com/xiaoan/v2/MainActivity.kt b/V2/android/app/src/main/java/com/xiaoan/v2/MainActivity.kt
+--- a/V2/android/app/src/main/java/com/xiaoan/v2/MainActivity.kt
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/MainActivity.kt
+@@ -1,239 +1,44 @@
+ package com.xiaoan.v2
+ 
+ import android.app.Activity
+-import android.app.AlertDialog
+ import android.content.Intent
+-import android.graphics.drawable.GradientDrawable
+ import android.os.Bundle
+ import android.view.Gravity
+-import android.view.View
+-import android.view.ViewGroup
+-import android.widget.FrameLayout
+ import android.widget.LinearLayout
+ import android.widget.ScrollView
+-import android.widget.Space
+-import android.widget.Toast
+ 
+-/**
+- * 角色入口（A-r4）：声波标识、双色标题、隐私简述与两张可整卡点击的角色卡。
+- * 设置作为次入口，按角色隔离；本页不显示任何 Token、模型密钥或老人记录。
+- * 返回本入口会停止当前角色服务并清掉提醒通知，避免残留采集与跨角色内容可见。
+- */
++
+ class MainActivity : Activity() {
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+-        Ui.lightBars(this, 0xFFFCFAF5.toInt(), Ui.PAPER)
+-        val ctx = this
+-        val frame = FrameLayout(this).apply {
+-            setBackgroundColor(Ui.SURFACE_2)
++        val ctx=this
++        Ui.lightBars(this,AnbanPanels.paper,AnbanPanels.paper)
++        val root=ScrollView(this).apply {
++            isFillViewport=true
++            setBackgroundColor(AnbanPanels.paper)
+         }
+-        // 角色入口保持纯色背景，不展示品牌装饰。
+-
+-        val scroll = ScrollView(this).apply {
+-            isFillViewport = true
+-            overScrollMode = View.OVER_SCROLL_NEVER
+-            clipToPadding = false
++        val col=AnbanPanels.column(ctx).apply {
++            gravity=Gravity.CENTER
++            val inset=Ui.dp(ctx,24)
++            setPadding(inset,inset,inset,inset)
+         }
+-        val col = LinearLayout(this).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 10), Ui.dp(ctx, 22), Ui.dp(ctx, 14))
++        for (elder in listOf(true,false)) {
++            val label=if(elder) "进入老人端" else "进入子女端"
++            val card=Ui.primaryButton(this,label,
++                if(elder) Ui.TEAL_DEEP else 0xFFDBEEE6.toInt(),
++                if(elder) Ui.WHITE else Ui.TEAL_DEEP, 152, 26f, false).apply {
++                textSize=27f
++                isFocusable=true
++                setOnClickListener { enterRole(elder) }
++            }
++            val limit=Ui.dp(ctx,480)
++            col.addView(card,LinearLayout.LayoutParams(if(resources.displayMetrics.widthPixels>limit+2*Ui.dp(ctx,24)) limit else -1,-2).apply {
++                if(!elder) topMargin=Ui.dp(ctx,20)
++            })
+         }
+-        scroll.addView(
+-            col,
+-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+-        )
+-        frame.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+-        setContentView(frame)
+-        buildContent(col)
+-    }
+-
+-    private fun buildContent(col: LinearLayout) {
+-        val ctx = this
+-
+-        // 角色入口只保留两张角色卡。
+-        val brandRow = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        val logo = FrameLayout(ctx).apply {
+-            background = Ui.gradient(
+-                intArrayOf(0xFF137C6B.toInt(), 0xFF0A4A41.toInt()), 11f,
+-                GradientDrawable.Orientation.TL_BR, context = ctx
+-            )
+-            elevation = Ui.dpFloat(ctx, 3f)
+-        }
+-        logo.addView(Ui.icon(ctx, Icons.WAVE, 22, Ui.WHITE, 2.2f), FrameLayout.LayoutParams(Ui.dp(ctx, 22), Ui.dp(ctx, 22), Gravity.CENTER))
+-        brandRow.addView(logo, LinearLayout.LayoutParams(Ui.dp(ctx, 34), Ui.dp(ctx, 34)))
+-        brandRow.addView(Ui.text(ctx, "小安 V2", 15.5f, Ui.INK, bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = Ui.dp(ctx, 8) }
+-        })
+-        brandRow.addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+-        brandRow.addView(Ui.pillLabel(ctx, "静默语音守护", 10.5f, Ui.TEAL_DEEP, 0x170E6B5C, padH = 10, padV = 5))
+-        brandRow.visibility = View.GONE
+-        val title = Ui.text(ctx, "", 1f, Ui.INK)
+-        title.visibility = View.GONE
+-        val lead = Ui.text(ctx, "", 1f, Ui.INK)
+-        lead.visibility = View.GONE
+-        val privacy = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.TOP
+-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11))
+-            background = Ui.rounded(0xC7FFFDF8.toInt(), 15f, 0x260E6B5C, 1f, ctx)
+-        }
+-        val lock = Ui.icon(ctx, Icons.LOCK, 18, Ui.TEAL, 1.6f)
+-        privacy.addView(lock, LinearLayout.LayoutParams(Ui.dp(ctx, 18), Ui.dp(ctx, 18)).apply { topMargin = Ui.dp(ctx, 1); marginEnd = Ui.dp(ctx, 9) })
+-        val pcol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+-        pcol.addView(Ui.text(ctx, "完整对话只留在这台手机", 14.5f, Ui.TEAL_DEEP, bold = true))
+-        pcol.addView(Ui.text(ctx, "子女端只看摘要，不看全文。", 13.5f, 0xFF3D4C46.toInt()).apply {
+-            Ui.margin(this, 0, 2, 0, 0, ctx)
+-        })
+-        privacy.addView(pcol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+-        Ui.margin(privacy, 0, 16, 0, 14, ctx)
+-        privacy.visibility = View.GONE
+-        col.addView(buildElderCard())
+-        col.addView(Ui.spacer(ctx, 11))
+-        col.addView(buildChildCard())
+-
+-        col.addView(Space(ctx), LinearLayout.LayoutParams(1, 0, 1f))
+-
+-        // 移除底部说明与连接设置入口。
+-        val foot = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            minimumHeight = Ui.dp(ctx, 48)
+-            Ui.margin(this, 0, 12, 0, 0, ctx)
+-        }
+-        val dot = View(ctx).apply { background = Ui.oval(Ui.TEAL, context = ctx) }
+-        foot.addView(dot, LinearLayout.LayoutParams(Ui.dp(ctx, 6), Ui.dp(ctx, 6)).apply { marginEnd = Ui.dp(ctx, 6) })
+-        foot.addView(Ui.text(ctx, "两台真实 Android 手机 · 同一 Wi-Fi 演示", 11.5f, 0xFF68756F.toInt(), lineSpacing = 1.3f).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        })
+-        val settingsLink = Ui.text(ctx, "连接设置", 12.5f, Ui.TEAL_DEEP, bold = true).apply {
+-            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+-            gravity = Gravity.CENTER
+-            isClickable = true
+-            isFocusable = true
+-            minimumHeight = Ui.dp(ctx, 48)
+-            setPadding(Ui.dp(ctx, 12), 0, 0, 0)
+-            contentDescription = "连接设置"
+-            setOnClickListener { showSettingsChooser() }
+-        }
+-        foot.addView(settingsLink, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+-        foot.visibility = View.GONE
+-        foot.visibility = View.GONE
+-    }
+-
+-    private fun wrapWidth(tv: android.widget.TextView): android.widget.TextView {
+-        tv.layoutParams = LinearLayout.LayoutParams(
+-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-        )
+-        return tv
+-    }
+-
+-    private fun buildElderCard(): LinearLayout {
+-        val ctx = this
+-        val card = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 16), Ui.dp(ctx, 15), Ui.dp(ctx, 16), Ui.dp(ctx, 14))
+-            background = Ui.ripple(Ui.rounded(Ui.TEAL_DEEP, 22f, context = ctx), 0x33FFFFFF)
+-            isClickable = true
+-            isFocusable = true
+-            elevation = Ui.dpFloat(ctx, 6f)
+-            minimumHeight = Ui.dp(ctx, 152)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-            contentDescription = "我是老人，进入老人端"
+-            setOnClickListener { enterRole(elder = true) }
+-        }
+-        val top = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        val orb = FrameLayout(ctx).apply { background = Ui.rounded(0x26FFFFFF, 13f, context = ctx) }
+-        orb.addView(Ui.icon(ctx, Icons.PERSON, 22, Ui.WHITE, 1.8f), FrameLayout.LayoutParams(Ui.dp(ctx, 22), Ui.dp(ctx, 22), Gravity.CENTER))
+-        top.addView(orb, LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40)))
+-        top.addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+-        top.addView(Ui.pillLabel(ctx, "老人使用", 11f, Ui.WHITE, 0x26FFFFFF, padH = 10, padV = 5))
+-        card.addView(top)
+-        card.addView(Ui.text(ctx, "我是老人", 26f, Ui.WHITE, bold = true).apply {
+-            Ui.margin(this, 0, 9, 0, 0, ctx)
+-        })
+-        card.addView(Ui.text(ctx, "进入老人端", 14.5f, 0xD1FFFFFF.toInt(), lineSpacing = 1.35f).apply {
+-            Ui.margin(this, 0, 5, 0, 0, ctx)
+-        })
+-        val cta = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            Ui.margin(this, 0, 9, 0, 0, ctx)
+-        }
+-        cta.addView(wrapWidth(Ui.text(ctx, "进入老人端", 14.5f, Ui.WHITE, bold = true)))
+-        cta.addView(wrapWidth(Ui.text(ctx, "→", 15.5f, Ui.WHITE, bold = true).apply {
+-            Ui.margin(this, 4, 0, 0, 0, ctx)
+-        }))
+-        card.addView(cta)
+-        return card
+-    }
+-
+-    private fun buildChildCard(): LinearLayout {
+-        val ctx = this
+-        val card = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 16), Ui.dp(ctx, 15), Ui.dp(ctx, 16), Ui.dp(ctx, 14))
+-            background = Ui.ripple(Ui.rounded(Ui.SURFACE, 22f, Ui.LINE, 1f, ctx), 0x220E6B5C)
+-            isClickable = true
+-            isFocusable = true
+-            elevation = Ui.dpFloat(ctx, 3f)
+-            minimumHeight = Ui.dp(ctx, 152)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-            contentDescription = "我是子女，进入子女端"
+-            setOnClickListener { enterRole(elder = false) }
+-        }
+-        val top = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        val orb = FrameLayout(ctx).apply { background = Ui.rounded(0x1A9A5B0A, 13f, context = ctx) }
+-        orb.addView(Ui.icon(ctx, Icons.BELL, 22, Ui.AMBER, 1.8f), FrameLayout.LayoutParams(Ui.dp(ctx, 22), Ui.dp(ctx, 22), Gravity.CENTER))
+-        top.addView(orb, LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40)))
+-        top.addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+-        top.addView(Ui.pillLabel(ctx, "家人使用", 11f, Ui.AMBER, 0x1A9A5B0A, padH = 10, padV = 5))
+-        card.addView(top)
+-        card.addView(Ui.text(ctx, "我是子女", 26f, Ui.INK, bold = true).apply {
+-            Ui.margin(this, 0, 9, 0, 0, ctx)
+-        })
+-        card.addView(Ui.text(ctx, "进入子女端", 14.5f, 0xFF5B6862.toInt(), lineSpacing = 1.35f).apply {
+-            Ui.margin(this, 0, 5, 0, 0, ctx)
+-        })
+-        val cta = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            Ui.margin(this, 0, 9, 0, 0, ctx)
+-        }
+-        cta.addView(wrapWidth(Ui.text(ctx, "进入子女端", 14.5f, Ui.TEAL_DEEP, bold = true)))
+-        cta.addView(wrapWidth(Ui.text(ctx, "→", 15.5f, Ui.TEAL_DEEP, bold = true).apply {
+-            Ui.margin(this, 4, 0, 0, 0, ctx)
+-        }))
+-        card.addView(cta)
+-        return card
+-    }
+-
+-    private fun showSettingsChooser() {
+-        AlertDialog.Builder(this)
+-            .setTitle("连接设置")
+-            .setItems(arrayOf("老人端设置", "子女端设置")) { _, which ->
+-                if (which == 0) {
+-                    startActivity(
+-                        Intent(this, ElderActivity::class.java)
+-                            .putExtra(ElderActivity.EXTRA_TAB, ElderActivity.TAB_SETTINGS)
+-                    )
+-                } else {
+-                    SetupActivity.start(this, SetupActivity.ROLE_CHILD)
+-                }
+-            }
+-            .setNegativeButton("取消", null)
+-            .show()
++        root.addView(col)
++        AnbanPanels.safe(root)
++        setContentView(root)
+     }
+ 
+     override fun onResume() {
+diff --git a/V2/android/app/src/main/java/com/xiaoan/v2/ElderActivity.kt b/V2/android/app/src/main/java/com/xiaoan/v2/ElderActivity.kt
+--- a/V2/android/app/src/main/java/com/xiaoan/v2/ElderActivity.kt
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/ElderActivity.kt
+@@ -1,1272 +1,585 @@
+-package com.xiaoan.v2
+-
+-import android.Manifest
+-import android.animation.ObjectAnimator
+-import android.animation.ValueAnimator
+-import android.app.Activity
+-import android.content.Intent
+-import android.content.pm.PackageManager
+-import android.graphics.drawable.GradientDrawable
+-import android.os.Bundle
+-import android.os.Handler
+-import android.os.Looper
+-import android.os.SystemClock
+-import android.view.Gravity
+-import android.view.View
+-import android.view.ViewGroup
+-import android.widget.FrameLayout
+-import android.widget.LinearLayout
+-import android.widget.ScrollView
+-import android.widget.Space
+-import android.widget.TextView
+-import android.widget.Toast
+-import androidx.core.app.ActivityCompat
+-import androidx.core.content.ContextCompat
+-import java.text.SimpleDateFormat
+-import java.util.Date
+-import java.util.Locale
+-import java.util.TimeZone
+-
+-/**
+- * 老人端（A-r4，LIVE.md 强制真实模式）：守护 / 记录 / 设置三页底部导航。
+- * - 守护页：深青绿状态卡、麦克风、单一开始或暂停按钮、真实守护时长、真实模式说明、最近记录；
+- * - 无样例按钮/无样例开关/无预填记录；缺少真实模型配置或麦克风权限时明确提示且不启动；
+- * - 记录页：本机完整逐句时间轴与事件标签（不显示内部调试字段）；
+- * - 设置页：连接与模型分组表单（凭据不回显、无样例开关）；
+- * - 内部切页不停止服务；返回角色入口/切换角色会停止服务并清理通知。
+- */
+-class ElderActivity : Activity() {
+-    companion object {
+-        private const val REQ_MIC = 201
+-        const val EXTRA_TAB = "tab"
+-        const val TAB_GUARD = 0
+-        const val TAB_TIMELINE = 1
+-        const val TAB_SETTINGS = 2
+-        const val TAB_ACTIVE = 3
+-    }
+-
+-    private lateinit var db: ElderDb
+-    private lateinit var headerContainer: LinearLayout
+-    private lateinit var contentContainer: FrameLayout
+-    private lateinit var tabBar: LinearLayout
+-    private lateinit var settingsFab: TextView
+-    private lateinit var homePage: ScrollView
+-    private lateinit var timelinePage: ScrollView
+-    private lateinit var settingsPage: ScrollView
+-    private lateinit var activePage: LinearLayout
+-    private val pages = arrayOfNulls<View>(4)
+-    private var activeTab = TAB_GUARD
+-    private var homeTitle: TextView? = null
+-
+-    private lateinit var guardCard: LinearLayout
+-    private lateinit var guardPill: LinearLayout
+-    private lateinit var guardPulse: View
+-    private lateinit var guardPillText: TextView
+-    private lateinit var guardTime: TextView
+-    private lateinit var micOrb: FrameLayout
+-    private lateinit var micRing: View
+-    private lateinit var micInner: FrameLayout
+-    private lateinit var micIcon: UiIcon
+-    private lateinit var guardTitle: TextView
+-    private lateinit var guardDesc: TextView
+-    private lateinit var guardNoteIcon: UiIcon
+-    private lateinit var guardNoteText: TextView
+-    private lateinit var toggleBtn: TextView
+-    private lateinit var serviceChipText: TextView
+-    private lateinit var warningBox: LinearLayout
+-    private lateinit var warningIcon: UiIcon
+-    private lateinit var warningText: TextView
+-    private lateinit var recentContainer: LinearLayout
+-
+-    private lateinit var timelineList: LinearLayout
+-    private lateinit var timelineCount: TextView
+-    private lateinit var settingsForm: ElderSettingsForm
+-
+-    private var recentSig: String = "\u0000"
+-    private var lastTimelineSig = ""
+-    private var lastDynSig = ""
+-    private var lastActiveSig = ""
+-    private lateinit var activeStatusBox: LinearLayout
+-    private lateinit var activeStatusTitle: TextView
+-    private lateinit var activeStatusSub: TextView
+-    private lateinit var activeStatusError: TextView
+-    private lateinit var activeStopBtn: TextView
+-    private var activeStopping = false
+-    private var activeStopRequestedAt = 0L
+-    private var activeStopError = ""
+-    private var guardVisualReady = false
+-    private var lastGuardOn: Boolean? = null
+-    private var pendingStart = false
+-    private val mainHandler = Handler(Looper.getMainLooper())
+-    private val ticker = object : Runnable {
+-        override fun run() {
+-            // 仅刷新当前可见页，避免在设置页/记录页产生无意义的重绘，也减少真机 UI 自动化被持续刷新干扰。
+-            if (activeTab == TAB_GUARD) refreshDynamicUi()
+-            if (activeTab == TAB_TIMELINE) refreshTimeline(force = false)
+-            if (activeTab == TAB_ACTIVE) refreshActivePageUi()
+-            mainHandler.postDelayed(this, 500)
+-        }
+-    }
+-
+-    override fun onCreate(savedInstanceState: Bundle?) {
+-        super.onCreate(savedInstanceState)
+-        db = ElderDb(this)
+-        Ui.lightBars(this, 0xFFFBF8F1.toInt(), 0xFFF3ECDF.toInt())
+-        val ctx = this
+-        val root = LinearLayout(this).apply {
+-            orientation = LinearLayout.VERTICAL
+-            background = Ui.gradient(
+-                intArrayOf(0xFFFBF8F1.toInt(), 0xFFF3ECDF.toInt()), 0f,
+-                GradientDrawable.Orientation.TOP_BOTTOM, context = ctx
+-            )
+-        }
+-        headerContainer = LinearLayout(this).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 4), Ui.dp(ctx, 22), Ui.dp(ctx, 10))
+-        }
+-        root.addView(headerContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+-
+-        contentContainer = FrameLayout(this)
+-        root.addView(contentContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+-
+-        tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
+-        setContentView(root)
+-        settingsFab = Ui.text(this, "⚙", 22f, Ui.TEAL_DEEP, bold = true, gravity = Gravity.CENTER).apply {
+-            background = Ui.ripple(Ui.rounded(Ui.WHITE, 999f, Ui.LINE, 1f, this@ElderActivity), 0x220E6B5C)
+-            elevation = Ui.dpFloat(this@ElderActivity, 8f)
+-            isClickable = true
+-            isFocusable = true
+-            contentDescription = "设置菜单"
+-            setOnClickListener { selectTab(TAB_SETTINGS) }
+-        }
+-
+-        homePage = buildHomePage()
+-        timelinePage = buildTimelinePage()
+-        activePage = buildActivePage()
+-        settingsForm = ElderSettingsForm(
+-            this,
+-            onSaved = {
+-                if (!isRunning()) AppState.lastError = ""
+-                lastDynSig = ""
+-                refreshDynamicUi()
+-                refreshTimeline(force = true)
+-            },
+-            onSwitchRole = { switchRole() }
+-        )
+-        settingsPage = buildManagementPage()
+-        pages[TAB_GUARD] = homePage
+-        pages[TAB_TIMELINE] = timelinePage
+-        pages[TAB_SETTINGS] = settingsPage
+-        pages[TAB_ACTIVE] = activePage
+-        val initialTab = intent.getIntExtra(EXTRA_TAB, TAB_ACTIVE)
+-        selectTab(if (initialTab in 0..3) initialTab else TAB_ACTIVE)
+-    }
+-
+-    private fun selectTab(index: Int) {
+-        activeTab = index
+-        contentContainer.removeAllViews()
+-        val page = pages[index] ?: return
+-        contentContainer.addView(
+-            page,
+-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+-        )
+-        if (::settingsFab.isInitialized && index == TAB_ACTIVE) {
+-            contentContainer.addView(settingsFab, FrameLayout.LayoutParams(Ui.dp(this, 54), Ui.dp(this, 54), Gravity.BOTTOM or Gravity.END).apply {
+-                marginEnd = Ui.dp(this@ElderActivity, 18)
+-                bottomMargin = Ui.dp(this@ElderActivity, 18)
+-            })
+-        }
+-        buildHeader()
+-        buildTabBar()
+-        guardCard.visibility = if (index == TAB_GUARD) View.VISIBLE else View.GONE
+-        if (index == TAB_TIMELINE) refreshTimeline(force = true)
+-        if (index == TAB_GUARD) {
+-            lastDynSig = ""
+-            refreshDynamicUi()
+-        }
+-        if (index == TAB_ACTIVE) {
+-            lastActiveSig = ""
+-            refreshActivePageUi()
+-        }
+-    }
+-
+-    private fun buildTabBar() {
+-        tabBar.removeAllViews()
+-        val ctx = this
+-        val items = listOf(Triple("小安", Icons.PHONE, TAB_ACTIVE))
+-        for ((label, icon, idx) in items) {
+-            val active = idx == activeTab
+-            val item = LinearLayout(ctx).apply {
+-                orientation = LinearLayout.VERTICAL
+-                gravity = Gravity.CENTER
+-                minimumHeight = Ui.dp(ctx, 56)
+-                setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 6), Ui.dp(ctx, 4), Ui.dp(ctx, 5))
+-                background = if (active) Ui.rounded(0x160E6B5C, 14f, context = ctx) else null
+-                isClickable = true
+-                isFocusable = true
+-                contentDescription = label
+-                setOnClickListener { selectTab(idx) }
+-            }
+-            item.addView(
+-                Ui.icon(ctx, icon, 22, if (active) Ui.TEAL_DEEP else Ui.MUTED_2, 1.8f),
+-                LinearLayout.LayoutParams(Ui.dp(ctx, 22), Ui.dp(ctx, 22)).apply { gravity = Gravity.CENTER_HORIZONTAL }
+-            )
+-            item.addView(Ui.text(ctx, label, 14f, if (active) Ui.TEAL_DEEP else Ui.MUTED_2, bold = true, gravity = Gravity.CENTER).apply {
+-                layoutParams = LinearLayout.LayoutParams(
+-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-                ).apply { topMargin = Ui.dp(ctx, 3) }
+-            })
+-            tabBar.addView(item, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+-                marginStart = Ui.dp(ctx, 4)
+-                marginEnd = Ui.dp(ctx, 4)
+-            })
+-        }
+-        tabBar.visibility = View.GONE
+-    }
+-
+-    private fun showElderMenu() {
+-        val options = arrayOf("守护管理", "记录管理", "开发设置")
+-        android.app.AlertDialog.Builder(this)
+-            .setTitle("设置")
+-            .setItems(options) { _, which ->
+-                when (which) {
+-                    0 -> selectTab(TAB_GUARD)
+-                    1 -> selectTab(TAB_TIMELINE)
+-                    2 -> selectTab(TAB_SETTINGS)
+-                }
+-            }
+-            .setNegativeButton("返回", null)
+-            .show()
+-    }
+-
+-    private fun buildManagementPage(): ScrollView {
+-        val ctx = this
+-        val scroll = ScrollView(ctx).apply { isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER }
+-        val col = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 10), Ui.dp(ctx, 22), Ui.dp(ctx, 28))
+-        }
+-        col.addView(Ui.text(ctx, "设置", 30f, Ui.INK, bold = true))
+-        col.addView(Ui.text(ctx, "向下展开对应管理项", 14f, Ui.MUTED).apply { Ui.margin(this, 0, 16, 0, 0, ctx) })
+-        col.addView(Ui.primaryButton(this, "家人协助 · 接收请求").apply {
+-            setOnClickListener {
+-                startActivity(Intent(this@ElderActivity, AssistActivity::class.java).putExtra("elder", true))
+-            }
+-        })
+-
+-        col.addView(buildSettingsSection("守护管理", "开始守护、暂停守护", guardCard, TAB_GUARD))
+-        col.addView(buildSettingsSection("记录管理", "查看本机记录", timelinePage, TAB_TIMELINE))
+-        col.addView(buildSettingsSection("开发设置", "局域网后端与 GPT 直连配置", settingsForm.view, TAB_SETTINGS))
+-        scroll.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+-        return scroll
+-    }
+-
+-    private fun buildSettingsSection(title: String, subtitle: String, target: View, tab: Int): LinearLayout {
+-        val ctx = this
+-        val section = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Ui.rounded(Ui.WHITE, 16f, Ui.LINE, 1f, ctx) }
+-        val header = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+-            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 14), Ui.dp(ctx, 14), Ui.dp(ctx, 14)); isClickable = true; isFocusable = true
+-        }
+-        val text = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) }
+-        text.addView(Ui.text(ctx, title, 18f, Ui.INK, bold = true))
+-        text.addView(Ui.text(ctx, subtitle, 13f, Ui.MUTED).apply { Ui.margin(this, 0, 3, 0, 0, ctx) })
+-        header.addView(text)
+-        header.addView(Ui.text(ctx, "⌄", 24f, Ui.TEAL_DEEP, gravity = Gravity.CENTER))
+-        section.addView(header)
+-        if (tab == TAB_SETTINGS) {
+-            target.visibility = View.GONE
+-            section.addView(target)
+-            header.setOnClickListener {
+-                target.visibility = if (target.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+-            }
+-        } else header.setOnClickListener { selectTab(tab) }
+-        Ui.margin(section, 0, 0, 0, 10, ctx)
+-        return section
+-    }
+-
+-    private fun buildHeader() {
+-        headerContainer.removeAllViews()
+-        headerContainer.visibility = if (activeTab == TAB_ACTIVE) View.GONE else View.VISIBLE
+-        homeTitle = null
+-        val ctx = this
+-        val row = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.TOP
+-        }
+-        val col = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        }
+-        when (activeTab) {
+-            TAB_GUARD -> {
+-                col.addView(Ui.text(ctx, "守护管理", 11.5f, Ui.TEAL, bold = true))
+-                val running = isRunning()
+-                val t = Ui.text(ctx, if (running) "小安在听" else "小安在等你", 29f, Ui.INK, bold = true, lineSpacing = 1.1f)
+-                Ui.margin(t, 0, 3, 0, 0, ctx)
+-                homeTitle = t
+-                col.addView(t)
+-            }
+-            TAB_TIMELINE -> {
+-                col.addView(Ui.text(ctx, "记录管理", 11.5f, Ui.TEAL, bold = true))
+-                val t = Ui.text(ctx, "记录", 28f, Ui.INK, bold = true, lineSpacing = 1.1f)
+-                Ui.margin(t, 0, 3, 0, 0, ctx)
+-                col.addView(t)
+-            }
+-            TAB_SETTINGS -> {
+-                col.addView(Ui.text(ctx, "开发设置", 11.5f, Ui.TEAL, bold = true))
+-                val t = Ui.text(ctx, "设置", 28f, Ui.INK, bold = true, lineSpacing = 1.1f)
+-                Ui.margin(t, 0, 3, 0, 0, ctx)
+-                col.addView(t)
+-            }
+-            TAB_ACTIVE -> {
+-                val t = Ui.text(ctx, "", 1f, Ui.INK)
+-                Ui.margin(t, 0, 3, 0, 0, ctx)
+-                col.addView(t)
+-            }
+-        }
+-        row.addView(col)
+-        if (activeTab == TAB_TIMELINE) {
+-            val pill = LinearLayout(ctx).apply {
+-                orientation = LinearLayout.HORIZONTAL
+-                gravity = Gravity.CENTER_VERTICAL
+-                background = Ui.rounded(Ui.TEAL_SOFT, 999f, context = ctx)
+-                setPadding(Ui.dp(ctx, 9), Ui.dp(ctx, 5), Ui.dp(ctx, 9), Ui.dp(ctx, 5))
+-            }
+-            pill.addView(
+-                Ui.icon(ctx, Icons.LOCK, 12, Ui.TEAL_DEEP, 1.6f),
+-                LinearLayout.LayoutParams(Ui.dp(ctx, 12), Ui.dp(ctx, 12)).apply { marginEnd = Ui.dp(ctx, 4) }
+-            )
+-            pill.addView(Ui.text(ctx, "仅本机", 10.5f, Ui.TEAL_DEEP, bold = true).apply {
+-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-            })
+-            row.addView(pill, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 3)
+-            })
+-        } else {
+-            row.addView(buildSwapButton(), LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)))
+-        }
+-        headerContainer.addView(row)
+-    }
+-
+-    private fun buildSwapButton(): FrameLayout {
+-        val ctx = this
+-        val btn = FrameLayout(ctx).apply {
+-            background = Ui.ripple(Ui.rounded(0xB8FFFDF8.toInt(), 13f, Ui.LINE, 1f, ctx), 0x220E6B5C)
+-            isClickable = true
+-            isFocusable = true
+-            contentDescription = "切换角色"
+-            setOnClickListener { switchRole() }
+-        }
+-        btn.addView(
+-            Ui.icon(ctx, Icons.SWAP, 19, 0xFF45544E.toInt(), 1.7f),
+-            FrameLayout.LayoutParams(Ui.dp(ctx, 19), Ui.dp(ctx, 19), Gravity.CENTER)
+-        )
+-        return btn
+-    }
+-
+-    private fun buildActivePage(): LinearLayout {
+-        val ctx = this
+-        val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+-        val statusWrap = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 2), Ui.dp(ctx, 22), Ui.dp(ctx, 6))
+-        }
+-        activeStatusBox = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+-            background = Ui.rounded(Ui.TEAL_SOFT, 15f, 0x330E6B5C, 1f, ctx)
+-            isFocusable = true
+-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+-            contentDescription = ActiveHomeUiLogic.MIC_OFF
+-        }
+-        val statusCol = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        }
+-        activeStatusTitle = Ui.text(ctx, ActiveHomeUiLogic.MIC_OFF, 15f, Ui.TEAL_DEEP, bold = true)
+-        activeStatusSub = Ui.text(ctx, "当前没有采集；可在“守护”页由你手动开始。", 13.5f, 0xFF53655D.toInt(), lineSpacing = 1.35f)
+-        Ui.margin(activeStatusSub, 0, 3, 0, 0, ctx)
+-        activeStatusError = Ui.text(ctx, "", 13.5f, Ui.RED, bold = true, lineSpacing = 1.35f).apply {
+-            visibility = View.GONE
+-            Ui.margin(this, 0, 3, 0, 0, ctx)
+-        }
+-        statusCol.addView(activeStatusTitle)
+-        statusCol.addView(activeStatusSub)
+-        statusCol.addView(activeStatusError)
+-        activeStatusBox.addView(
+-            Ui.icon(ctx, Icons.MIC, 18, Ui.TEAL_DEEP, 1.7f),
+-            LinearLayout.LayoutParams(Ui.dp(ctx, 18), Ui.dp(ctx, 18)).apply { marginEnd = Ui.dp(ctx, 8) }
+-        )
+-        activeStatusBox.addView(statusCol)
+-        activeStopBtn = Ui.text(ctx, "停止", 16f, Ui.WHITE, bold = true, gravity = Gravity.CENTER).apply {
+-            minimumHeight = Ui.dp(ctx, 48)
+-            minimumWidth = Ui.dp(ctx, 88)
+-            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 10), Ui.dp(ctx, 14), Ui.dp(ctx, 10))
+-            background = Ui.ripple(Ui.rounded(Ui.RED_DEEP, 13f, context = ctx), 0x33FFFFFF)
+-            isClickable = true
+-            isFocusable = true
+-            contentDescription = "停止采集"
+-            setOnClickListener { requestActiveStop() }
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { marginStart = Ui.dp(ctx, 8) }
+-        }
+-        activeStatusBox.addView(activeStopBtn)
+-        statusWrap.addView(activeStatusBox)
+-        root.addView(statusWrap)
+-
+-        val scroll = ScrollView(ctx).apply {
+-            isFillViewport = true
+-            overScrollMode = View.OVER_SCROLL_NEVER
+-            clipToPadding = false
+-        }
+-        val col = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 2), Ui.dp(ctx, 22), Ui.dp(ctx, 20))
+-        }
+-        // One clear action fills the first screen; technical status remains in settings.
+-
+-        // 主入口“打给小安”：先核对提问文字，再由本人发送。
+-        val hero = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            gravity = Gravity.CENTER_HORIZONTAL
+-            setPadding(Ui.dp(ctx, 18), Ui.dp(ctx, 20), Ui.dp(ctx, 18), Ui.dp(ctx, 18))
+-            background = Ui.rounded(Ui.SURFACE, 22f, Ui.LINE, 1f, ctx)
+-            isEnabled = true
+-            isClickable = true
+-            isFocusable = true
+-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+-            contentDescription = "打给小安，问小安 · 说话或打字"
+-            setOnClickListener { openQuestion() }
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 14)
+-            }
+-        }
+-        val phoneCircle = FrameLayout(ctx).apply {
+-            background = Ui.oval(Ui.TEAL_SOFT, context = ctx)
+-        }
+-        phoneCircle.addView(
+-            Ui.icon(ctx, Icons.MIC, 32, Ui.TEAL_DEEP, 1.8f),
+-            FrameLayout.LayoutParams(Ui.dp(ctx, 32), Ui.dp(ctx, 32), Gravity.CENTER)
+-        )
+-        hero.addView(phoneCircle, LinearLayout.LayoutParams(Ui.dp(ctx, 68), Ui.dp(ctx, 68)))
+-        ObjectAnimator.ofFloat(phoneCircle, View.SCALE_X, 0.94f, 1.08f).apply {
+-            duration = 1450L
+-            repeatCount = ValueAnimator.INFINITE
+-            repeatMode = ValueAnimator.REVERSE
+-            start()
+-        }
+-        ObjectAnimator.ofFloat(phoneCircle, View.SCALE_Y, 0.94f, 1.08f).apply {
+-            duration = 1450L
+-            repeatCount = ValueAnimator.INFINITE
+-            repeatMode = ValueAnimator.REVERSE
+-            start()
+-        }
+-        hero.addView(Ui.text(ctx, "打给小安", 28f, Ui.INK, bold = true, gravity = Gravity.CENTER).apply {
+-            Ui.margin(this, 0, 10, 0, 0, ctx)
+-        })
+-        hero.addView(Ui.text(ctx, "点一下，问你想问什么", 16f, Ui.MUTED, gravity = Gravity.CENTER).apply {
+-            Ui.margin(this, 0, 12, 0, 0, ctx)
+-        })
+-        col.addView(hero)
+-        col.gravity = Gravity.CENTER_HORIZONTAL
+-        col.setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 120), Ui.dp(ctx, 22), Ui.dp(ctx, 30))
+-
+-        val actionHint = Ui.text(ctx, "", 1f, Ui.INK, gravity = Gravity.CENTER).apply {
+-            visibility = View.GONE
+-        }
+-        col.addView(actionHint)
+-
+-
+-        scroll.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+-        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+-        return root
+-    }
+-
+-    private fun buildDisabledServiceRow(entry: ActiveHomeUiLogic.Entry, icon: Int): LinearLayout {
+-        val ctx = this
+-        val row = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            setPadding(Ui.dp(ctx, 13), Ui.dp(ctx, 12), Ui.dp(ctx, 13), Ui.dp(ctx, 12))
+-            minimumHeight = Ui.dp(ctx, 60)
+-            isEnabled = false
+-            isClickable = false
+-            isFocusable = true
+-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+-            contentDescription = ActiveHomeUiLogic.entryDescription(entry)
+-        }
+-        row.addView(
+-            Ui.icon(ctx, icon, 22, Ui.TEAL, 1.7f),
+-            LinearLayout.LayoutParams(Ui.dp(ctx, 22), Ui.dp(ctx, 22)).apply { marginEnd = Ui.dp(ctx, 11) }
+-        )
+-        // Ui.text 默认 MATCH_PARENT；在横向行里必须显式给名称权重与提示 WRAP，否则提示会占满整行把名称挤成 0 宽。
+-        row.addView(Ui.text(ctx, entry.title, 18f, 0xFF33443E.toInt(), bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+-                gravity = Gravity.CENTER_VERTICAL
+-            }
+-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+-        })
+-        row.addView(Ui.text(ctx, entry.notice, 13f, 0xFF7A6C58.toInt(), bold = true, gravity = Gravity.CENTER).apply {
+-            setPadding(Ui.dp(ctx, 9), Ui.dp(ctx, 4), Ui.dp(ctx, 9), Ui.dp(ctx, 4))
+-            background = Ui.rounded(0xFFF4F1EA.toInt(), 999f, 0x331C2A27, 1f, ctx)
+-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply {
+-                marginStart = Ui.dp(ctx, 8)
+-                gravity = Gravity.CENTER_VERTICAL
+-            }
+-        })
+-        return row
+-    }
+-
+-    private fun requestActiveStop() {
+-        if (activeStopping) return
+-        if (!isRunning()) {
+-            activeStopError = ""
+-            activeStopping = false
+-            lastActiveSig = ""
+-            refreshActivePageUi()
+-            return
+-        }
+-        activeStopError = ""
+-        if (ElderService.requestStop(this)) {
+-            activeStopping = true
+-            activeStopRequestedAt = SystemClock.elapsedRealtime()
+-        } else {
+-            activeStopping = false
+-            activeStopError = "停止未完成，请重试"
+-        }
+-        lastActiveSig = ""
+-        refreshActivePageUi()
+-    }
+-
+-    private fun refreshActivePageUi() {
+-        if (!::activeStatusBox.isInitialized) return
+-        val running = isRunning()
+-        if (!running) {
+-            activeStopping = false
+-            activeStopError = ""
+-        } else if (activeStopping && SystemClock.elapsedRealtime() - activeStopRequestedAt > 4000L) {
+-            activeStopping = false
+-            activeStopError = "停止未完成，请重试"
+-        }
+-        val state = ActiveHomeUiLogic.serviceState(running, activeStopping, activeStopError)
+-        val elapsed = if (running && AppState.elderStartedElapsed > 0L) {
+-            SystemClock.elapsedRealtime() - AppState.elderStartedElapsed
+-        } else 0L
+-        val sig = listOf(state.running, state.stopping, state.title, state.subtitle, state.buttonLabel, state.buttonEnabled, state.error, elapsed / 1000L).joinToString("|")
+-        if (sig == lastActiveSig) return
+-        lastActiveSig = sig
+-        activeStatusBox.visibility = if (running) View.VISIBLE else View.GONE
+-        activeStatusTitle.text = state.title
+-        val subText = if (state.running && elapsed > 0L) {
+-            state.subtitle + " 已采集 " + InboxUiLogic.formatDuration(elapsed)
+-        } else state.subtitle
+-        activeStatusSub.text = subText
+-        val problem = state.error.ifBlank { HumanText.error(AppState.lastError) }
+-        activeStatusError.text = problem
+-        activeStatusError.visibility = if (problem.isBlank()) View.GONE else View.VISIBLE
+-        activeStatusBox.background = if (state.running) {
+-            Ui.rounded(if (state.error.isNotBlank()) 0xFFFDEBEA.toInt() else 0xFFFFF4E5.toInt(), 15f, 0x66B42318, 1f, this)
+-        } else {
+-            Ui.rounded(Ui.TEAL_SOFT, 15f, 0x330E6B5C, 1f, this)
+-        }
+-        activeStatusTitle.setTextColor(if (state.running) 0xFF8B2B21.toInt() else Ui.TEAL_DEEP)
+-        activeStatusSub.setTextColor(if (state.running) 0xFF6E4A3F.toInt() else 0xFF53655D.toInt())
+-        activeStatusBox.contentDescription = if (state.running) {
+-            state.title + (if (state.error.isNotBlank()) "；" + state.error else "") + "；" + ActiveHomeUiLogic.STOP_SCOPE_NOTE
+-        } else ActiveHomeUiLogic.MIC_OFF
+-        activeStopBtn.visibility = if (state.running) View.VISIBLE else View.GONE
+-        activeStopBtn.text = state.buttonLabel.ifBlank { "停止" }
+-        activeStopBtn.isEnabled = state.buttonEnabled
+-        activeStopBtn.isClickable = state.buttonEnabled
+-        activeStopBtn.isFocusable = state.buttonEnabled
+-        activeStopBtn.alpha = if (state.buttonEnabled) 1f else 0.7f
+-        activeStopBtn.contentDescription = when {
+-            !state.running -> "停止采集"
+-            state.stopping -> "正在停止"
+-            state.error.isNotBlank() -> "重试停止采集"
+-            else -> "停止采集"
+-        }
+-    }
+-
+-    private fun buildHomePage(): ScrollView {
+-        val ctx = this
+-        val scroll = ScrollView(ctx).apply {
+-            isFillViewport = true
+-            overScrollMode = View.OVER_SCROLL_NEVER
+-            clipToPadding = false
+-        }
+-        val col = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), 0, Ui.dp(ctx, 22), Ui.dp(ctx, 24))
+-        }
+-
+-        // 主状态卡：运行中深青绿渐变，暂停时暖白描边
+-        guardCard = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 15), Ui.dp(ctx, 14), Ui.dp(ctx, 15), Ui.dp(ctx, 14))
+-            background = Ui.rounded(Ui.SURFACE, 22f, Ui.LINE, 1f, ctx)
+-            elevation = Ui.dpFloat(ctx, 2f)
+-        }
+-        val top = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        guardPill = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            setPadding(Ui.dp(ctx, 9), Ui.dp(ctx, 4), Ui.dp(ctx, 9), Ui.dp(ctx, 4))
+-            background = Ui.rounded(0xFFEEF3EF.toInt(), 999f, context = ctx)
+-        }
+-        guardPulse = View(ctx).apply { background = Ui.oval(0xFF9AA7A1.toInt(), context = ctx) }
+-        guardPill.addView(guardPulse, LinearLayout.LayoutParams(Ui.dp(ctx, 6), Ui.dp(ctx, 6)).apply { marginEnd = Ui.dp(ctx, 6) })
+-        guardPillText = Ui.text(ctx, "守护已暂停", 13f, 0xFF4D5D56.toInt(), bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        guardPill.addView(guardPillText)
+-        top.addView(guardPill, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+-        top.addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+-        guardTime = Ui.text(ctx, "随时可以开始", 13f, Ui.MUTED_2, gravity = Gravity.END).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        top.addView(guardTime)
+-        guardCard.addView(top)
+-
+-        val mainRow = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        Ui.margin(mainRow, 0, 10, 0, 8, ctx)
+-        micOrb = FrameLayout(ctx)
+-        micRing = View(ctx).apply { background = Ui.oval(0x00000000, 0x1F0E6B5C, 1f, ctx) }
+-        micOrb.addView(micRing, FrameLayout.LayoutParams(Ui.dp(ctx, 72), Ui.dp(ctx, 72), Gravity.CENTER))
+-        micInner = FrameLayout(ctx).apply { background = Ui.oval(Ui.TEAL_SOFT, 0x1F0E6B5C, 1f, ctx) }
+-        micIcon = Ui.icon(ctx, Icons.MIC, 30, Ui.TEAL_DEEP, 1.8f)
+-        micInner.addView(micIcon, FrameLayout.LayoutParams(Ui.dp(ctx, 30), Ui.dp(ctx, 30), Gravity.CENTER))
+-        micOrb.addView(micInner, FrameLayout.LayoutParams(Ui.dp(ctx, 62), Ui.dp(ctx, 62), Gravity.CENTER))
+-        mainRow.addView(micOrb, LinearLayout.LayoutParams(Ui.dp(ctx, 72), Ui.dp(ctx, 72)))
+-        val textCol = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+-                marginStart = Ui.dp(ctx, 11)
+-            }
+-        }
+-        guardTitle = Ui.text(ctx, "点一下，开始守护", 24f, Ui.INK, bold = true, lineSpacing = 1.25f)
+-        guardDesc = Ui.text(ctx, "只会在你手动开启后工作，\n随时可以暂停。", 18f, 0xFF5A6862.toInt(), lineSpacing = 1.4f)
+-        Ui.margin(guardDesc, 0, 4, 0, 0, ctx)
+-        textCol.addView(guardTitle)
+-        textCol.addView(guardDesc)
+-        mainRow.addView(textCol)
+-        guardCard.addView(mainRow)
+-
+-        val note = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-        }
+-        Ui.margin(note, 0, 0, 0, 10, ctx)
+-        guardNoteIcon = Ui.icon(ctx, Icons.LOCK, 15, 0xFF67756F.toInt(), 1.6f)
+-        note.addView(guardNoteIcon, LinearLayout.LayoutParams(Ui.dp(ctx, 15), Ui.dp(ctx, 15)).apply { marginEnd = Ui.dp(ctx, 6) })
+-        guardNoteText = Ui.text(ctx, "只存文字到这台手机 · 音频处理完即删", 14.5f, 0xFF67756F.toInt()).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        note.addView(guardNoteText)
+-        guardCard.addView(note)
+-
+-        toggleBtn = Ui.text(ctx, "开始守护", 18f, Ui.WHITE, bold = true, gravity = Gravity.CENTER).apply {
+-            minimumHeight = Ui.dp(ctx, 50)
+-            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 12), Ui.dp(ctx, 14), Ui.dp(ctx, 12))
+-            background = Ui.ripple(Ui.rounded(Ui.TEAL, 14f, context = ctx), 0x33FFFFFF)
+-            isClickable = true
+-            isFocusable = true
+-            setOnClickListener { toggleGuard() }
+-        }
+-        guardCard.addView(toggleBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+-        col.addView(guardCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+-        guardCard.visibility = View.GONE
+-
+-        // 前台服务胶囊
+-        val chip = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 6), Ui.dp(ctx, 10), Ui.dp(ctx, 6))
+-            background = Ui.rounded(0xB8FFFDF8.toInt(), 999f, 0x141C2A27, 1f, ctx)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 8)
+-            }
+-        }
+-        chip.addView(
+-            Ui.icon(ctx, Icons.BELL, 12, 0xFF607069.toInt(), 1.6f),
+-            LinearLayout.LayoutParams(Ui.dp(ctx, 12), Ui.dp(ctx, 12)).apply { marginEnd = Ui.dp(ctx, 6) }
+-        )
+-        serviceChipText = Ui.text(ctx, "开始守护后显示常驻通知", 13.5f, 0xFF607069.toInt()).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        chip.addView(serviceChipText)
+-        col.addView(chip)
+-
+-        // 真实状态提示：缺配置/权限或运行错误时明确显示；普通状态保持简洁。
+-        warningBox = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.TOP
+-            setPadding(Ui.dp(ctx, 11), Ui.dp(ctx, 9), Ui.dp(ctx, 11), Ui.dp(ctx, 9))
+-            background = Ui.rounded(Ui.AMBER_SOFT, 12f, 0x339A5B0A, 1f, ctx)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 9)
+-            }
+-            visibility = View.GONE
+-        }
+-        warningIcon = Ui.icon(ctx, Icons.ALERT, 16, 0xFF74521F.toInt(), 1.8f)
+-        warningBox.addView(
+-            warningIcon,
+-            LinearLayout.LayoutParams(Ui.dp(ctx, 16), Ui.dp(ctx, 16)).apply {
+-                topMargin = Ui.dp(ctx, 2)
+-                marginEnd = Ui.dp(ctx, 7)
+-            }
+-        )
+-        warningText = Ui.text(ctx, "", 14f, 0xFF74521F.toInt(), bold = true, lineSpacing = 1.45f).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        }
+-        warningBox.addView(warningText)
+-        col.addView(warningBox)
+-
+-        // 真实模式固定说明（LIVE.md：音频送模型处理、完整记录仅存本机；无样例入口）
+-        val realNote = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11))
+-            background = Ui.rounded(0xB8FBF0DC.toInt(), 13f, 0x299A5B0A, 1f, ctx)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 10)
+-            }
+-        }
+-        realNote.addView(Ui.text(ctx, "真实模式 · 语音守护", 14.5f, 0xFF74521F.toInt(), bold = true))
+-        realNote.addView(Ui.text(ctx, "对着手机说话即可；音频会发送到所填模型服务处理，完整记录只保存在这台手机。修改配置后下次开始守护生效。", 14f, 0xFF74521F.toInt(), lineSpacing = 1.45f).apply {
+-            Ui.margin(this, 0, 4, 0, 0, ctx)
+-        })
+-        col.addView(realNote)
+-
+-        // 本机最近记录
+-        val recentHead = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 16)
+-            }
+-        }
+-        recentHead.addView(Ui.text(ctx, "本机最近记录", 18f, Ui.INK, bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        })
+-        val viewAll = Ui.text(ctx, "查看全部", 14.5f, Ui.TEAL_DEEP, bold = true, gravity = Gravity.CENTER).apply {
+-            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+-            isClickable = true
+-            isFocusable = true
+-            minimumHeight = Ui.dp(ctx, 48)
+-            setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 12), 0, Ui.dp(ctx, 12))
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-            setOnClickListener { selectTab(TAB_TIMELINE) }
+-        }
+-        recentHead.addView(viewAll)
+-        col.addView(recentHead)
+-        recentContainer = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 6)
+-            }
+-        }
+-        col.addView(recentContainer)
+-
+-        scroll.addView(
+-            col,
+-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+-        )
+-        return scroll
+-    }
+-
+-    private fun buildTimelinePage(): ScrollView {
+-        val ctx = this
+-        val scroll = ScrollView(ctx).apply {
+-            isFillViewport = true
+-            overScrollMode = View.OVER_SCROLL_NEVER
+-            clipToPadding = false
+-        }
+-        val col = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(ctx, 22), 0, Ui.dp(ctx, 22), Ui.dp(ctx, 24))
+-        }
+-        val banner = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.TOP
+-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+-            background = Ui.rounded(0xCCFFFDF8.toInt(), 14f, 0x240E6B5C, 1f, ctx)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                bottomMargin = Ui.dp(ctx, 12)
+-            }
+-        }
+-        banner.addView(
+-            Ui.icon(ctx, Icons.LOCK, 15, Ui.TEAL, 1.6f),
+-            LinearLayout.LayoutParams(Ui.dp(ctx, 15), Ui.dp(ctx, 15)).apply {
+-                topMargin = Ui.dp(ctx, 1)
+-                marginEnd = Ui.dp(ctx, 8)
+-            }
+-        )
+-        banner.addView(Ui.text(ctx, "完整文字只保存在这台手机，不会上传给后端，也不会发给子女。", 15.5f, 0xFF46554F.toInt(), lineSpacing = 1.45f).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        })
+-        col.addView(banner)
+-
+-        val dayRow = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        dayRow.addView(Ui.text(ctx, dayLabel(), 15f, 0xFF5E6C66.toInt(), bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        })
+-        timelineCount = Ui.text(ctx, "共 0 段", 13.5f, 0xFF8A958F.toInt(), gravity = Gravity.END).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        dayRow.addView(timelineCount)
+-        col.addView(dayRow)
+-
+-        timelineList = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 8)
+-            }
+-        }
+-        col.addView(timelineList)
+-        scroll.addView(
+-            col,
+-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+-        )
+-        return scroll
+-    }
+-
+-    private fun refreshTimeline(force: Boolean) {
+-        val ctx = this
+-        val rows = try { db.recentSegments(60) } catch (_: Exception) { emptyList() }
+-        val sig = rows.joinToString("|") { "${it.eventId}:${it.outcome}:${it.note}:${it.lines.size}:${it.summary}" }
+-        if (!force && sig == lastTimelineSig) return
+-        lastTimelineSig = sig
+-        timelineCount.text = "共 ${rows.size} 段"
+-        timelineList.removeAllViews()
+-        if (rows.isEmpty()) {
+-            val empty = LinearLayout(ctx).apply {
+-                orientation = LinearLayout.VERTICAL
+-                gravity = Gravity.CENTER_HORIZONTAL
+-                setPadding(Ui.dp(ctx, 18), Ui.dp(ctx, 42), Ui.dp(ctx, 18), Ui.dp(ctx, 42))
+-            }
+-            empty.addView(
+-                Ui.icon(ctx, Icons.CLOCK, 30, Ui.TEAL, 1.7f),
+-                LinearLayout.LayoutParams(Ui.dp(ctx, 30), Ui.dp(ctx, 30)).apply { gravity = Gravity.CENTER_HORIZONTAL }
+-            )
+-            empty.addView(Ui.text(ctx, "还没有本机记录", 19f, Ui.INK, bold = true, gravity = Gravity.CENTER).apply {
+-                Ui.margin(this, 0, 12, 0, 0, ctx)
+-            })
+-            empty.addView(Ui.text(ctx, "开始守护后，说过的话会按时间显示在这里。", 15.5f, Ui.MUTED, gravity = Gravity.CENTER, lineSpacing = 1.45f).apply {
+-                Ui.margin(this, 0, 6, 0, 0, ctx)
+-            })
+-            timelineList.addView(empty)
+-            return
+-        }
+-        for (row in rows) timelineList.addView(buildTimelineCard(row))
+-    }
+-
+-    private fun buildTimelineCard(row: TimelineSegment): LinearLayout {
+-        val ctx = this
+-        val urgent = row.priority.equals("URGENT", true) || row.topic.equals("URGENT", true) || row.outcome == "sending_urgent"
+-        val card = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+-            background = Ui.rounded(Ui.SURFACE, 17f, Ui.LINE, 1f, ctx)
+-            elevation = Ui.dpFloat(ctx, 1f)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                bottomMargin = Ui.dp(ctx, 9)
+-            }
+-        }
+-        val rail = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            gravity = Gravity.CENTER_HORIZONTAL
+-            setPadding(0, Ui.dp(ctx, 4), 0, 0)
+-        }
+-        val dotWrap = FrameLayout(ctx).apply {
+-            background = Ui.oval(if (urgent) 0x1AB42318 else 0x1A0E6B5C, context = ctx)
+-        }
+-        val dot = View(ctx).apply { background = Ui.oval(if (urgent) Ui.RED else Ui.TEAL, context = ctx) }
+-        dotWrap.addView(dot, FrameLayout.LayoutParams(Ui.dp(ctx, 8), Ui.dp(ctx, 8), Gravity.CENTER))
+-        rail.addView(dotWrap, LinearLayout.LayoutParams(Ui.dp(ctx, 16), Ui.dp(ctx, 16)))
+-        val railLine = View(ctx).apply { setBackgroundColor(0x3D0E6B5C) }
+-        rail.addView(railLine, LinearLayout.LayoutParams(1, 0, 1f).apply { topMargin = Ui.dp(ctx, 5) })
+-        card.addView(rail, LinearLayout.LayoutParams(Ui.dp(ctx, 16), LinearLayout.LayoutParams.MATCH_PARENT))
+-
+-        val body = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = Ui.dp(ctx, 6) }
+-        }
+-        val meta = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            gravity = Gravity.CENTER_VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        meta.addView(Ui.text(ctx, localHm(row.startedAt), 15f, Ui.TEAL_DEEP, bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        })
+-        meta.addView(Ui.text(ctx, "${mmss(row.startMs)} – ${mmss(row.endMs)}", 13f, 0xFF86928C.toInt()).apply {
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        })
+-        body.addView(meta)
+-
+-        if (row.lines.isEmpty()) {
+-            body.addView(Ui.text(ctx, "（本次未识别到文字）", 16f, Ui.MUTED).apply { Ui.margin(this, 0, 7, 0, 0, ctx) })
+-        } else {
+-            for (line in row.lines) {
+-                val lineRow = LinearLayout(ctx).apply {
+-                    orientation = LinearLayout.HORIZONTAL
+-                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-                }
+-                Ui.margin(lineRow, 0, 6, 0, 0, ctx)
+-                lineRow.addView(Ui.text(ctx, mmss((line.startMs - row.startMs).coerceAtLeast(0L)), 12.5f, 0xFF8B9791.toInt()).apply {
+-                    layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 46), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                        topMargin = Ui.dp(ctx, 4)
+-                    }
+-                })
+-                lineRow.addView(Ui.text(ctx, line.text, 18f, 0xFF2F403A.toInt(), lineSpacing = 1.45f).apply {
+-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-                })
+-                body.addView(lineRow)
+-            }
+-        }
+-
+-        val style = outcomeStyle(row.outcome, urgent)
+-        val chip = Ui.text(ctx, HumanText.outcomeLabel(row.outcome, urgent), 12.5f, style.first, bold = true, lineSpacing = 1.3f).apply {
+-            setPadding(Ui.dp(ctx, 8), Ui.dp(ctx, 5), Ui.dp(ctx, 8), Ui.dp(ctx, 5))
+-            background = Ui.rounded(style.second, 8f, context = ctx)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+-        }
+-        Ui.margin(chip, 0, 8, 0, 0, ctx)
+-        body.addView(chip)
+-        card.addView(body)
+-        return card
+-    }
+-
+-    private fun isRunning(): Boolean = AppState.elderRunning || ElderService.running
+-
+-    private fun refreshDynamicUi() {
+-        if (!ElderService.running && AppState.elderRunning) {
+-            AppState.elderRunning = false
+-            AppState.elderMode = ""
+-            AppState.elderStartedElapsed = 0L
+-            if (!AppState.elderStatus.startsWith("失败") && !AppState.elderStatus.startsWith("缺少") &&
+-                !AppState.elderStatus.startsWith("配置")
+-            ) {
+-                AppState.elderStatus = "已暂停"
+-            }
+-        }
+-        val cfg = Config.loadElder(this)
+-        val running = AppState.elderRunning
+-        applyGuardVisual(running)
+-        val chipText = if (running) "前台服务运行中 · 已显示常驻通知" else "开始守护后显示常驻通知"
+-        val micGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+-            PackageManager.PERMISSION_GRANTED
+-        val missing = RealModeGate.missing(cfg, micGranted)
+-        val rawError = AppState.lastError.trim()
+-        val warnMessage = when {
+-            rawError.isNotEmpty() -> HumanText.error(rawError)
+-            !running && missing.any -> RealModeGate.summary(missing)
+-            else -> ""
+-        }
+-        val warnIsError = rawError.isNotEmpty()
+-        val titleText = if (running) "小安在听" else "小安在等你"
+-        val timeText = if (running) {
+-            val base = AppState.elderStartedElapsed
+-            "已守护 " + InboxUiLogic.formatDuration(if (base > 0L) SystemClock.elapsedRealtime() - base else 0L)
+-        } else "随时可以开始"
+-        val sig = listOf(running, chipText, warnMessage, warnIsError, titleText, timeText, if (running) "守护中" else "打给小安").joinToString("|")
+-        if (sig == lastDynSig) return
+-        lastDynSig = sig
+-        serviceChipText.text = chipText
+-        showWarning(warnMessage, error = warnIsError)
+-        homeTitle?.text = titleText
+-        guardTime.text = timeText
+-        refreshRecent()
+-    }
+-
+-    private fun showWarning(message: String, error: Boolean) {
+-        if (message.isBlank()) {
+-            warningBox.visibility = View.GONE
+-            return
+-        }
+-        warningBox.visibility = View.VISIBLE
+-        warningText.text = message
+-        if (error) {
+-            warningBox.background = Ui.rounded(Ui.RED_SOFT, 12f, 0x33B42318, 1f, this)
+-            warningText.setTextColor(0xFF8B2B21.toInt())
+-            warningIcon.setTint(Ui.RED)
+-        } else {
+-            warningBox.background = Ui.rounded(Ui.AMBER_SOFT, 12f, 0x339A5B0A, 1f, this)
+-            warningText.setTextColor(0xFF74521F.toInt())
+-            warningIcon.setTint(0xFF74521F.toInt())
+-        }
+-    }
+-
+-    private fun applyGuardVisual(on: Boolean) {
+-        val ctx = this
+-        if (guardVisualReady && lastGuardOn == on) return
+-        guardVisualReady = true
+-        lastGuardOn = on
+-        if (on) {
+-            guardCard.background = Ui.gradient(
+-                intArrayOf(0xFF0B5147.toInt(), 0xFF0E6B5C.toInt(), 0xFF168272.toInt()),
+-                22f, GradientDrawable.Orientation.TL_BR, context = ctx
+-            )
+-            guardCard.elevation = Ui.dpFloat(ctx, 5f)
+-            guardPill.background = Ui.rounded(0x29FFFFFF, 999f, context = ctx)
+-            guardPulse.background = Ui.oval(0xFFB7FFDF.toInt(), context = ctx)
+-            guardPillText.text = "安静守护中"
+-            guardPillText.setTextColor(Ui.WHITE)
+-            guardTime.setTextColor(0xB8FFFFFF.toInt())
+-            micInner.background = Ui.oval(0x24FFFFFF, 0x38FFFFFF, 1f, ctx)
+-            micRing.background = Ui.oval(0x00000000, 0x29FFFFFF, 1f, ctx)
+-            micIcon.setTint(Ui.WHITE)
+-            guardTitle.text = "您说，小安记着"
+-            guardTitle.setTextColor(Ui.WHITE)
+-            guardDesc.text = "像平常一样说话，\n不用操作手机。"
+-            guardDesc.setTextColor(0xCCFFFFFF.toInt())
+-            guardNoteIcon.setTint(0xBDFFFFFF.toInt())
+-            guardNoteText.setTextColor(0xBDFFFFFF.toInt())
+-            toggleBtn.text = "暂停守护"
+-            toggleBtn.setTextColor(Ui.TEAL_DEEP)
+-            toggleBtn.background = Ui.ripple(Ui.rounded(Ui.WHITE, 14f, context = ctx), 0x220E6B5C)
+-        } else {
+-            guardCard.background = Ui.rounded(Ui.SURFACE, 22f, Ui.LINE, 1f, ctx)
+-            guardCard.elevation = Ui.dpFloat(ctx, 2f)
+-            guardPill.background = Ui.rounded(0xFFEEF3EF.toInt(), 999f, context = ctx)
+-            guardPulse.background = Ui.oval(0xFF9AA7A1.toInt(), context = ctx)
+-            guardPillText.text = "守护已暂停"
+-            guardPillText.setTextColor(0xFF4D5D56.toInt())
+-            guardTime.setTextColor(Ui.MUTED_2)
+-            micInner.background = Ui.oval(Ui.TEAL_SOFT, 0x1F0E6B5C, 1f, ctx)
+-            micRing.background = Ui.oval(0x00000000, 0x1F0E6B5C, 1f, ctx)
+-            micIcon.setTint(Ui.TEAL_DEEP)
+-            guardTitle.text = "点一下，开始守护"
+-            guardTitle.setTextColor(Ui.INK)
+-            guardDesc.text = "只会在你手动开启后工作，\n随时可以暂停。"
+-            guardDesc.setTextColor(0xFF5A6862.toInt())
+-            guardNoteIcon.setTint(0xFF67756F.toInt())
+-            guardNoteText.setTextColor(0xFF67756F.toInt())
+-            toggleBtn.text = "开始守护"
+-            toggleBtn.setTextColor(Ui.WHITE)
+-            toggleBtn.background = Ui.ripple(Ui.rounded(Ui.TEAL, 14f, context = ctx), 0x33FFFFFF)
+-        }
+-    }
+-
+-    private fun refreshRecent() {
+-        val rows = try { db.recentSegments(2) } catch (_: Exception) { emptyList() }
+-        val sig = rows.joinToString("|") { "${it.eventId}:${it.outcome}:${it.note}:${it.lines.size}" }
+-        if (sig == recentSig) return
+-        recentSig = sig
+-        recentContainer.removeAllViews()
+-        recentContainer.visibility = if (activeTab == TAB_GUARD) View.VISIBLE else View.GONE
+-        if (rows.isEmpty()) {
+-            recentContainer.addView(Ui.text(this, "还没有本机记录。开始守护后，说的话会保存在这台手机。", 15.5f, Ui.MUTED, lineSpacing = 1.45f).apply {
+-                setPadding(0, Ui.dp(this@ElderActivity, 8), 0, Ui.dp(this@ElderActivity, 8))
+-            })
+-            return
+-        }
+-        for (row in rows) recentContainer.addView(buildRecentRow(row))
+-        recentContainer.visibility = if (activeTab == TAB_GUARD) View.VISIBLE else View.GONE
+-    }
+-
+-    private fun buildRecentRow(row: TimelineSegment): LinearLayout {
+-        val ctx = this
+-        val urgent = row.priority.equals("URGENT", true) || row.topic.equals("URGENT", true) || row.outcome == "sending_urgent"
+-        val line = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 9), Ui.dp(ctx, 10), Ui.dp(ctx, 9))
+-            background = Ui.rounded(Ui.SURFACE, 13f, Ui.LINE, 1f, ctx)
+-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                bottomMargin = Ui.dp(ctx, 7)
+-            }
+-        }
+-        line.addView(Ui.text(ctx, localHm(row.startedAt), 13f, Ui.TEAL, bold = true).apply {
+-            layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 46), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+-                topMargin = Ui.dp(ctx, 2)
+-            }
+-        })
+-        val body = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        }
+-        val fullText = if (row.lines.isEmpty()) "（本次未识别到文字）" else row.lines.joinToString("") { it.text }
+-        body.addView(Ui.text(ctx, fullText, 17f, 0xFF33443E.toInt(), lineSpacing = 1.4f).apply {
+-            maxLines = 3
+-            ellipsize = android.text.TextUtils.TruncateAt.END
+-        })
+-        val style = outcomeStyle(row.outcome, urgent)
+-        body.addView(Ui.text(ctx, HumanText.outcomeLabel(row.outcome, urgent), 13f, style.first, bold = true).apply {
+-            maxLines = 1
+-            ellipsize = android.text.TextUtils.TruncateAt.END
+-            Ui.margin(this, 0, 4, 0, 0, ctx)
+-        })
+-        line.addView(body)
+-        return line
+-    }
+-
+-    private fun outcomeStyle(outcome: String, urgent: Boolean = false): Pair<Int, Int> = when {
+-        outcome.startsWith("sent_created") || outcome.startsWith("sent_resolved") ||
+-            outcome.startsWith("sent_revoked") || outcome == "sent_duplicate" ->
+-            if (urgent) Ui.RED to Ui.RED_SOFT else Ui.TEAL_DEEP to Ui.TEAL_SOFT
+-        outcome == "local_blocked" || outcome == "local_blocked_no_reminder" ||
+-            outcome == "model_failed" || outcome == "send_failed_retrying" ->
+-            Ui.RED to Ui.RED_SOFT
+-        outcome == "pending_window" || outcome.startsWith("sending") ||
+-            outcome == "processing_close" || outcome == "queued_after_create" ->
+-            Ui.AMBER to Ui.AMBER_SOFT
+-        else -> 0xFF61706A.toInt() to 0xFFF2EEE5.toInt()
+-    }
+-
+-    private fun outcomeLabel(outcome: String): String = HumanText.outcomeLabel(outcome, false)
+-
+-    private fun openQuestion() {
+-        if (isRunning()) {
+-            Toast.makeText(this, "请先暂停守护，再单独提问", Toast.LENGTH_LONG).show()
+-            return
+-        }
+-        startActivity(Intent(this, QuestionActivity::class.java))
+-    }
+-
+-    private fun toggleGuard() {
+-        if (isRunning()) {
+-            ElderService.requestStop(this)
+-            return
+-        }
+-        val cfg = Config.loadElder(this)
+-        val micGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+-            PackageManager.PERMISSION_GRANTED
+-        val missing = RealModeGate.missing(cfg, micGranted)
+-        if (missing.config.isNotEmpty()) {
+-            AppState.lastError = ""
+-            showWarning(RealModeGate.summary(missing), error = false)
+-            android.app.AlertDialog.Builder(this)
+-                .setTitle("守护尚未连接")
+-                .setMessage(RealModeGate.summary(missing))
+-                .setPositiveButton("开发设置") { _, _ -> selectTab(TAB_SETTINGS) }
+-                .setNeutralButton("问小安") { _, _ -> openQuestion() }
+-                .setNegativeButton("取消", null).show()
+-            return
+-        }
+-        if (missing.mic) {
+-            pendingStart = true
+-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+-            return
+-        }
+-        startGuardService()
+-    }
+-
+-    override fun onRequestPermissionsResult(
+-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+-    ) {
+-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+-        if (requestCode == REQ_MIC) {
+-            val wasPending = pendingStart
+-            pendingStart = false
+-            if (!wasPending) return
+-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+-                startGuardService()
+-            } else {
+-                AppState.lastError = "缺少麦克风权限，无法真实采集"
+-                AppState.elderStatus = "缺少麦克风权限"
+-                AppState.elderRunning = false
+-                refreshDynamicUi()
+-                Toast.makeText(this, "未授予麦克风权限，无法开始真实守护", Toast.LENGTH_LONG).show()
+-            }
+-        }
+-    }
+-
+-    private fun startGuardService() {
+-        try {
+-            ContextCompat.startForegroundService(
+-                this, Intent(this, ElderService::class.java).setAction(ElderService.ACTION_START)
+-            )
+-        } catch (e: Exception) {
+-            AppState.lastError = "启动前台服务失败：${e.message?.take(80)}"
+-            AppState.elderStatus = "启动失败"
+-            refreshDynamicUi()
+-        }
+-    }
+-
+-    private fun switchRole() {
+-        if (AppState.elderRunning || ElderService.running) ElderService.requestStop(this)
+-        Notifications.cancelAllReminders(this)
+-        AppState.elderLastReport = "尚未上报"
+-        AppState.lastError = ""
+-        AppState.elderLastReminderId = ""
+-        AppState.elderStartedElapsed = 0L
+-        startActivity(
+-            Intent(this, MainActivity::class.java).apply {
+-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+-            }
+-        )
+-        finish()
+-    }
+-
+-    @Deprecated("Deprecated in Java")
+-    override fun onBackPressed() {
+-        // 记录/设置页系统返回先回守护页，不停止正在运行的服务；守护页返回才回角色入口并清服务/通知。
+-        if (activeTab != TAB_ACTIVE) {
+-            selectTab(TAB_ACTIVE)
+-        } else {
+-            switchRole()
+-        }
+-    }
+-
+-    override fun onResume() {
+-        super.onResume()
+-        lastDynSig = ""
+-        lastActiveSig = ""
+-        refreshDynamicUi()
+-        if (activeTab == TAB_TIMELINE) refreshTimeline(force = true)
+-        if (activeTab == TAB_ACTIVE) refreshActivePageUi()
+-        mainHandler.removeCallbacks(ticker)
+-        mainHandler.post(ticker)
+-    }
+-
+-    override fun onPause() {
+-        mainHandler.removeCallbacks(ticker)
+-        super.onPause()
+-    }
+-
+-    override fun onDestroy() {
+-        mainHandler.removeCallbacks(ticker)
+-        try { db.close() } catch (_: Exception) {}
+-        super.onDestroy()
+-    }
+-
+-    private fun parseUtc(iso: String): Date? {
+-        if (iso.isBlank()) return null
+-        return try {
+-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+-                timeZone = TimeZone.getTimeZone("UTC")
+-            }.parse(iso)
+-        } catch (_: Exception) {
+-            null
+-        }
+-    }
+-
+-    private fun localHm(iso: String): String =
+-        parseUtc(iso)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "--:--"
+-
+-    private fun dayLabel(): String =
+-        "今天 · " + SimpleDateFormat("M 月 d 日", Locale.CHINA).format(Date())
+-
+-    private fun mmss(ms: Long): String {
+-        val s = (ms / 1000L).coerceAtLeast(0L)
+-        return String.format(Locale.US, "%02d:%02d", s / 60L, s % 60L)
+-    }
+-}
++package com.xiaoan.v2
++
++import android.Manifest
++import android.app.Activity
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.os.Bundle
++import android.os.Handler
++import android.os.Looper
++import android.os.SystemClock
++import android.view.Gravity
++import android.view.View
++import android.view.ViewGroup
++import android.widget.FrameLayout
++import android.widget.LinearLayout
++import android.widget.ScrollView
++import android.widget.Space
++import android.widget.TextView
++import android.widget.Toast
++import androidx.core.app.ActivityCompat
++import androidx.core.content.ContextCompat
++import java.text.SimpleDateFormat
++import java.util.Date
++import java.util.Locale
++import java.util.TimeZone
++
++/** 首页只进入提问，守护、记录和配置在同一设置页。 */
++class ElderActivity : Activity() {
++    companion object {
++        private const val REQ_MIC = 201
++        const val EXTRA_TAB = "tab"
++        const val TAB_GUARD = 0
++        const val TAB_TIMELINE = 1
++        const val TAB_SETTINGS = 2
++        const val TAB_ACTIVE = 3
++    }
++
++    private lateinit var db: ElderDb
++    private lateinit var contentContainer: FrameLayout
++    private lateinit var activePage: LinearLayout
++    private lateinit var settingsPage: LinearLayout
++    private lateinit var toggleBtn: TextView
++    private lateinit var guardError: TextView
++    private lateinit var developer: LinearLayout
++    private lateinit var timelineList: LinearLayout
++    private lateinit var timelineCount: TextView
++    private lateinit var settingsForm: ElderSettingsForm
++    private var activeTab=TAB_ACTIVE
++    private var lastTimelineSig=""
++    private var lastActiveSig=""
++    private lateinit var activeStatusBox: LinearLayout
++    private lateinit var activeStatusTitle: TextView
++    private lateinit var activeStatusSub: TextView
++    private lateinit var activeStatusError: TextView
++    private lateinit var activeStopBtn: TextView
++    private var activeStopping = false
++    private var activeStopRequestedAt = 0L
++    private var activeStopError = ""
++    private var pendingStart = false
++    private val mainHandler = Handler(Looper.getMainLooper())
++    private val ticker = object : Runnable {
++        override fun run() {
++            if (activeTab == TAB_SETTINGS) {
++                refreshDynamicUi()
++                if (timelineList.isShown) refreshTimeline(force=false)
++            }
++            if (activeTab == TAB_ACTIVE) refreshActivePageUi()
++            mainHandler.postDelayed(this, 500)
++        }
++    }
++
++    override fun onCreate(savedInstanceState: Bundle?) {
++        super.onCreate(savedInstanceState)
++        db = ElderDb(this)
++        Ui.lightBars(this,AnbanPanels.paper,AnbanPanels.paper)
++        contentContainer=FrameLayout(this).apply { setBackgroundColor(AnbanPanels.paper) }
++        AnbanPanels.safe(contentContainer)
++        setContentView(contentContainer)
++        activePage=buildActivePage()
++        selectTab(savedInstanceState?.getInt("screen") ?: intent.getIntExtra(EXTRA_TAB,TAB_ACTIVE))
++    }
++
++    override fun onSaveInstanceState(outState: Bundle) {
++        outState.putInt("screen",activeTab)
++        super.onSaveInstanceState(outState)
++    }
++
++    private fun selectTab(index:Int) {
++        val ctx=this
++        if(index==TAB_ACTIVE && ::settingsPage.isInitialized) {
++            getSystemService(android.view.inputmethod.InputMethodManager::class.java)
++                .hideSoftInputFromWindow(contentContainer.windowToken,0)
++            settingsPage.clearFocus()
++        }
++        activeTab=if(index==TAB_ACTIVE) TAB_ACTIVE else TAB_SETTINGS
++        contentContainer.removeAllViews()
++        if(activeTab==TAB_ACTIVE) {
++            contentContainer.addView(activePage)
++            val settings=Ui.text(ctx,"⚙",26f,Ui.TEAL_DEEP,gravity=Gravity.CENTER).apply {
++                background=Ui.ripple(Ui.rounded(Ui.WHITE,28f,Ui.LINE,1f,ctx),0x220E6B5C)
++                contentDescription="设置"
++                isFocusable=true
++                setOnClickListener { selectTab(TAB_SETTINGS) }
++            }
++            contentContainer.addView(settings,FrameLayout.LayoutParams(Ui.dp(ctx,56),Ui.dp(ctx,56),Gravity.END or Gravity.BOTTOM).apply{
++                marginEnd=Ui.dp(ctx,20);bottomMargin=Ui.dp(ctx,18)
++            })
++            lastActiveSig=""
++            refreshActivePageUi()
++        } else {
++            if(!::settingsPage.isInitialized) settingsPage=buildManagementPage()
++            contentContainer.addView(settingsPage)
++            refreshDynamicUi()
++            refreshTimeline(true)
++        }
++    }
++
++    private fun buildManagementPage():LinearLayout {
++        val ctx=this
++        toggleBtn=Ui.primaryButton(ctx,"开始守护",minHeightDp=56).apply {
++            textSize=19f
++            setOnClickListener { toggleGuard() }
++        }
++        guardError=Ui.text(ctx,"",15f,Ui.RED).apply {
++            visibility=View.GONE
++            accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE
++            Ui.margin(this,0,8,0,0,ctx)
++        }
++        val guard=AnbanPanels.column(ctx).apply { addView(toggleBtn); addView(guardError) }
++        timelineCount=Ui.text(ctx,"",14f,Ui.MUTED)
++        timelineList=AnbanPanels.column(ctx)
++        val records=AnbanPanels.column(ctx).apply {
++            addView(timelineCount)
++            addView(timelineList)
++        }
++        settingsForm=ElderSettingsForm(ctx,onSaved={
++            if(!isRunning()) AppState.lastError=""
++            refreshDynamicUi()
++        })
++        return AnbanPanels.settings(ctx,{selectTab(TAB_ACTIVE)}) {
++            addView(AnbanPanels.group(ctx,"守护管理",Icons.MIC,guard))
++            addView(AnbanPanels.group(ctx,"记录管理",Icons.CLOCK,records))
++            addView(AnbanPanels.action(ctx,"家人协助 · 接收请求"){
++                startActivity(Intent(ctx,AssistActivity::class.java).putExtra("elder",true))
++            })
++            developer=AnbanPanels.group(ctx,"开发设置",Icons.SLIDERS,settingsForm.view)
++            addView(developer)
++            addView(AnbanPanels.action(ctx,"切换角色"){ switchRole() })
++        }
++    }
++
++    private fun buildActivePage(): LinearLayout {
++        val ctx = this
++        val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
++        val statusWrap = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 2), Ui.dp(ctx, 22), Ui.dp(ctx, 6))
++        }
++        activeStatusBox = LinearLayout(ctx).apply {
++            orientation = LinearLayout.HORIZONTAL
++            gravity = Gravity.CENTER_VERTICAL
++            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
++            background = Ui.rounded(Ui.TEAL_SOFT, 15f, 0x330E6B5C, 1f, ctx)
++            isFocusable = true
++            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
++            contentDescription = ActiveHomeUiLogic.MIC_OFF
++        }
++        val statusCol = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
++        }
++        activeStatusTitle = Ui.text(ctx, ActiveHomeUiLogic.MIC_OFF, 15f, Ui.TEAL_DEEP, bold = true)
++        activeStatusSub = Ui.text(ctx, "当前没有采集；可在“守护”页由你手动开始。", 13.5f, 0xFF53655D.toInt(), lineSpacing = 1.35f)
++        Ui.margin(activeStatusSub, 0, 3, 0, 0, ctx)
++        activeStatusError = Ui.text(ctx, "", 13.5f, Ui.RED, bold = true, lineSpacing = 1.35f).apply {
++            visibility = View.GONE
++            Ui.margin(this, 0, 3, 0, 0, ctx)
++        }
++        statusCol.addView(activeStatusTitle)
++        statusCol.addView(activeStatusSub)
++        statusCol.addView(activeStatusError)
++        activeStatusBox.addView(
++            Ui.icon(ctx, Icons.MIC, 18, Ui.TEAL_DEEP, 1.7f),
++            LinearLayout.LayoutParams(Ui.dp(ctx, 18), Ui.dp(ctx, 18)).apply { marginEnd = Ui.dp(ctx, 8) }
++        )
++        activeStatusBox.addView(statusCol)
++        activeStopBtn = Ui.text(ctx, "停止", 16f, Ui.WHITE, bold = true, gravity = Gravity.CENTER).apply {
++            minimumHeight = Ui.dp(ctx, 48)
++            minimumWidth = Ui.dp(ctx, 88)
++            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 10), Ui.dp(ctx, 14), Ui.dp(ctx, 10))
++            background = Ui.ripple(Ui.rounded(Ui.RED_DEEP, 13f, context = ctx), 0x33FFFFFF)
++            isClickable = true
++            isFocusable = true
++            contentDescription = "停止采集"
++            setOnClickListener { requestActiveStop() }
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { marginStart = Ui.dp(ctx, 8) }
++        }
++        activeStatusBox.addView(activeStopBtn)
++        statusWrap.addView(activeStatusBox)
++        root.addView(statusWrap)
++
++        val scroll = ScrollView(ctx).apply {
++            isFillViewport = true
++            overScrollMode = View.OVER_SCROLL_NEVER
++            clipToPadding = false
++        }
++        val col = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding(Ui.dp(ctx, 22), Ui.dp(ctx, 2), Ui.dp(ctx, 22), Ui.dp(ctx, 20))
++        }
++        col.gravity=Gravity.CENTER
++        col.setPadding(Ui.dp(ctx,20),Ui.dp(ctx,36),Ui.dp(ctx,20),Ui.dp(ctx,86))
++        val hero=AnbanPanels.column(ctx).apply {
++            gravity=Gravity.CENTER
++            isFocusable=true
++            contentDescription="打给小安，点一下，问你想问什么"
++            setOnClickListener { openQuestion() }
++        }
++        val size=Ui.dp(ctx,minOf(300,resources.configuration.screenWidthDp-48,
++            (resources.configuration.screenHeightDp*0.39).toInt().coerceAtLeast(156)).coerceAtLeast(120))
++        hero.addView(VoiceOrb(ctx),LinearLayout.LayoutParams(size,size))
++        hero.addView(Ui.text(ctx,"打给小安",32f,Ui.INK,true,gravity=Gravity.CENTER).apply {
++            Ui.margin(this,0,14,0,0,ctx)
++        })
++        hero.addView(Ui.text(ctx,"点一下，问你想问什么",18f,0xFF52665F.toInt(),gravity=Gravity.CENTER).apply {
++            Ui.margin(this,0,10,0,0,ctx)
++        })
++        col.addView(hero)
++        scroll.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
++        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
++        return root
++    }
++
++    private fun requestActiveStop() {
++        if (activeStopping) return
++        if (!isRunning()) {
++            activeStopError = ""
++            activeStopping = false
++            lastActiveSig = ""
++            refreshActivePageUi()
++            return
++        }
++        activeStopError = ""
++        if (ElderService.requestStop(this)) {
++            activeStopping = true
++            activeStopRequestedAt = SystemClock.elapsedRealtime()
++        } else {
++            activeStopping = false
++            activeStopError = "停止未完成，请重试"
++        }
++        lastActiveSig = ""
++        refreshActivePageUi()
++    }
++
++    private fun refreshActivePageUi() {
++        if (!::activeStatusBox.isInitialized) return
++        val running = isRunning()
++        if (!running) {
++            activeStopping = false
++            activeStopError = ""
++        } else if (activeStopping && SystemClock.elapsedRealtime() - activeStopRequestedAt > 4000L) {
++            activeStopping = false
++            activeStopError = "停止未完成，请重试"
++        }
++        val state = ActiveHomeUiLogic.serviceState(running, activeStopping, activeStopError)
++        val elapsed = if (running && AppState.elderStartedElapsed > 0L) {
++            SystemClock.elapsedRealtime() - AppState.elderStartedElapsed
++        } else 0L
++        val sig = listOf(state.running, state.stopping, state.title, state.subtitle, state.buttonLabel, state.buttonEnabled, state.error, elapsed / 1000L).joinToString("|")
++        if (sig == lastActiveSig) return
++        lastActiveSig = sig
++        activeStatusBox.visibility = if (running) View.VISIBLE else View.GONE
++        activeStatusTitle.text = state.title
++        val subText = if (state.running && elapsed > 0L) {
++            state.subtitle + " 已采集 " + InboxUiLogic.formatDuration(elapsed)
++        } else state.subtitle
++        activeStatusSub.text = subText
++        val problem = state.error.ifBlank { HumanText.error(AppState.lastError) }
++        activeStatusError.text = problem
++        activeStatusError.visibility = if (problem.isBlank()) View.GONE else View.VISIBLE
++        activeStatusBox.background = if (state.running) {
++            Ui.rounded(if (state.error.isNotBlank()) 0xFFFDEBEA.toInt() else 0xFFFFF4E5.toInt(), 15f, 0x66B42318, 1f, this)
++        } else {
++            Ui.rounded(Ui.TEAL_SOFT, 15f, 0x330E6B5C, 1f, this)
++        }
++        activeStatusTitle.setTextColor(if (state.running) 0xFF8B2B21.toInt() else Ui.TEAL_DEEP)
++        activeStatusSub.setTextColor(if (state.running) 0xFF6E4A3F.toInt() else 0xFF53655D.toInt())
++        activeStatusBox.contentDescription = if (state.running) {
++            state.title + (if (state.error.isNotBlank()) "；" + state.error else "") + "；" + ActiveHomeUiLogic.STOP_SCOPE_NOTE
++        } else ActiveHomeUiLogic.MIC_OFF
++        activeStopBtn.visibility = if (state.running) View.VISIBLE else View.GONE
++        activeStopBtn.text = state.buttonLabel.ifBlank { "停止" }
++        activeStopBtn.isEnabled = state.buttonEnabled
++        activeStopBtn.isClickable = state.buttonEnabled
++        activeStopBtn.isFocusable = state.buttonEnabled
++        activeStopBtn.alpha = if (state.buttonEnabled) 1f else 0.7f
++        activeStopBtn.contentDescription = when {
++            !state.running -> "停止采集"
++            state.stopping -> "正在停止"
++            state.error.isNotBlank() -> "重试停止采集"
++            else -> "停止采集"
++        }
++    }
++
++    private fun refreshTimeline(force: Boolean) {
++        val ctx = this
++        val rows = try { db.recentSegments(60) } catch (_: Exception) { emptyList() }
++        val sig = rows.joinToString("|") { "${it.eventId}:${it.outcome}:${it.note}:${it.lines.size}:${it.summary}" }
++        if (!force && sig == lastTimelineSig) return
++        lastTimelineSig = sig
++        timelineCount.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
++        timelineCount.text = "共 ${rows.size} 段"
++        timelineList.removeAllViews()
++        if (rows.isEmpty()) {
++            val empty = LinearLayout(ctx).apply {
++                orientation = LinearLayout.VERTICAL
++                gravity = Gravity.CENTER_HORIZONTAL
++            }
++            empty.setPadding(0,Ui.dp(ctx,4),0,Ui.dp(ctx,8))
++            empty.addView(Ui.text(ctx,"暂无记录",16f,Ui.MUTED,gravity=Gravity.CENTER))
++            timelineList.addView(empty)
++            return
++        }
++        for (row in rows) timelineList.addView(buildTimelineCard(row))
++    }
++
++    private fun buildTimelineCard(row: TimelineSegment): LinearLayout {
++        val ctx = this
++        val urgent = row.priority.equals("URGENT", true) || row.topic.equals("URGENT", true) || row.outcome == "sending_urgent"
++        val card = LinearLayout(ctx).apply {
++            orientation = LinearLayout.HORIZONTAL
++            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
++            background = Ui.rounded(Ui.SURFACE, 17f, Ui.LINE, 1f, ctx)
++            elevation = Ui.dpFloat(ctx, 1f)
++            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
++                bottomMargin = Ui.dp(ctx, 9)
++            }
++        }
++        val rail = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            gravity = Gravity.CENTER_HORIZONTAL
++            setPadding(0, Ui.dp(ctx, 4), 0, 0)
++        }
++        val dotWrap = FrameLayout(ctx).apply {
++            background = Ui.oval(if (urgent) 0x1AB42318 else 0x1A0E6B5C, context = ctx)
++        }
++        val dot = View(ctx).apply { background = Ui.oval(if (urgent) Ui.RED else Ui.TEAL, context = ctx) }
++        dotWrap.addView(dot, FrameLayout.LayoutParams(Ui.dp(ctx, 8), Ui.dp(ctx, 8), Gravity.CENTER))
++        rail.addView(dotWrap, LinearLayout.LayoutParams(Ui.dp(ctx, 16), Ui.dp(ctx, 16)))
++        val railLine = View(ctx).apply { setBackgroundColor(0x3D0E6B5C) }
++        rail.addView(railLine, LinearLayout.LayoutParams(1, 0, 1f).apply { topMargin = Ui.dp(ctx, 5) })
++        card.addView(rail, LinearLayout.LayoutParams(Ui.dp(ctx, 16), LinearLayout.LayoutParams.MATCH_PARENT))
++
++        val body = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = Ui.dp(ctx, 6) }
++        }
++        val meta = LinearLayout(ctx).apply {
++            orientation = LinearLayout.HORIZONTAL
++            gravity = Gravity.CENTER_VERTICAL
++            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
++        }
++        meta.addView(Ui.text(ctx, localHm(row.startedAt), 15f, Ui.TEAL_DEEP, bold = true).apply {
++            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
++        })
++        meta.addView(Ui.text(ctx, "${mmss(row.startMs)} – ${mmss(row.endMs)}", 13f, 0xFF86928C.toInt()).apply {
++            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
++        })
++        body.addView(meta)
++
++        if (row.lines.isEmpty()) {
++            body.addView(Ui.text(ctx, "（本次未识别到文字）", 16f, Ui.MUTED).apply { Ui.margin(this, 0, 7, 0, 0, ctx) })
++        } else {
++            for (line in row.lines) {
++                val lineRow = LinearLayout(ctx).apply {
++                    orientation = LinearLayout.HORIZONTAL
++                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
++                }
++                Ui.margin(lineRow, 0, 6, 0, 0, ctx)
++                lineRow.addView(Ui.text(ctx, mmss((line.startMs - row.startMs).coerceAtLeast(0L)), 12.5f, 0xFF8B9791.toInt()).apply {
++                    layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 46), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
++                        topMargin = Ui.dp(ctx, 4)
++                    }
++                })
++                lineRow.addView(Ui.text(ctx, line.text, 18f, 0xFF2F403A.toInt(), lineSpacing = 1.45f).apply {
++                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
++                })
++                body.addView(lineRow)
++            }
++        }
++
++        val style = outcomeStyle(row.outcome, urgent)
++        val chip = Ui.text(ctx, HumanText.outcomeLabel(row.outcome, urgent), 12.5f, style.first, bold = true, lineSpacing = 1.3f).apply {
++            setPadding(Ui.dp(ctx, 8), Ui.dp(ctx, 5), Ui.dp(ctx, 8), Ui.dp(ctx, 5))
++            background = Ui.rounded(style.second, 8f, context = ctx)
++            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
++        }
++        Ui.margin(chip, 0, 8, 0, 0, ctx)
++        body.addView(chip)
++        card.addView(body)
++        return card
++    }
++
++    private fun isRunning(): Boolean = AppState.elderRunning || ElderService.running
++
++    private fun refreshDynamicUi() {
++        if (!ElderService.running && AppState.elderRunning) {
++            AppState.elderRunning = false
++            AppState.elderMode = ""
++            AppState.elderStartedElapsed = 0L
++            if (!AppState.elderStatus.startsWith("失败") && !AppState.elderStatus.startsWith("缺少") &&
++                !AppState.elderStatus.startsWith("配置")
++            ) {
++                AppState.elderStatus = "已暂停"
++            }
++        }
++        if (!::toggleBtn.isInitialized) return
++        val running=isRunning()
++        val error=HumanText.error(AppState.lastError)
++        if (guardError.text.toString()!=error) {
++            guardError.text=error
++            guardError.visibility=if(error.isBlank()) View.GONE else View.VISIBLE
++        }
++        val label=if(running) "暂停守护" else "开始守护"
++        if(toggleBtn.tag==label) return
++        toggleBtn.tag=label
++        toggleBtn.text=label
++        toggleBtn.background=Ui.ripple(Ui.rounded(if(running) Ui.RED_DEEP else Ui.TEAL,14f,context=this),0x33FFFFFF)
++    }
++
++    private fun outcomeStyle(outcome: String, urgent: Boolean = false): Pair<Int, Int> = when {
++        outcome.startsWith("sent_created") || outcome.startsWith("sent_resolved") ||
++            outcome.startsWith("sent_revoked") || outcome == "sent_duplicate" ->
++            if (urgent) Ui.RED to Ui.RED_SOFT else Ui.TEAL_DEEP to Ui.TEAL_SOFT
++        outcome == "local_blocked" || outcome == "local_blocked_no_reminder" ||
++            outcome == "model_failed" || outcome == "send_failed_retrying" ->
++            Ui.RED to Ui.RED_SOFT
++        outcome == "pending_window" || outcome.startsWith("sending") ||
++            outcome == "processing_close" || outcome == "queued_after_create" ->
++            Ui.AMBER to Ui.AMBER_SOFT
++        else -> 0xFF61706A.toInt() to 0xFFF2EEE5.toInt()
++    }
++
++    private fun outcomeLabel(outcome: String): String = HumanText.outcomeLabel(outcome, false)
++
++    private fun openQuestion() {
++        if (isRunning()) {
++            Toast.makeText(this, "请先暂停守护，再单独提问", Toast.LENGTH_LONG).show()
++            return
++        }
++        startActivity(Intent(this, QuestionActivity::class.java))
++    }
++
++    private fun toggleGuard() {
++        if (isRunning()) {
++            ElderService.requestStop(this)
++            return
++        }
++        val cfg = Config.loadElder(this)
++        val micGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
++            PackageManager.PERMISSION_GRANTED
++        val missing = RealModeGate.missing(cfg, micGranted)
++        if (missing.config.isNotEmpty()) {
++            AppState.lastError = ""
++            android.app.AlertDialog.Builder(this)
++                .setTitle("守护尚未连接")
++                .setMessage(RealModeGate.summary(missing))
++                .setPositiveButton("开发设置") { _, _ ->
++                    selectTab(TAB_SETTINGS)
++                    if(settingsForm.view.visibility!=View.VISIBLE) developer.getChildAt(0).performClick()
++                    developer.post { (settingsPage.getChildAt(1) as ScrollView).smoothScrollTo(0,developer.top) }
++                }
++                .setNeutralButton("问小安") { _, _ -> openQuestion() }
++                .setNegativeButton("取消", null).show()
++            return
++        }
++        if (missing.mic) {
++            pendingStart = true
++            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
++            return
++        }
++        startGuardService()
++    }
++
++    override fun onRequestPermissionsResult(
++        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
++    ) {
++        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
++        if (requestCode == REQ_MIC) {
++            val wasPending = pendingStart
++            pendingStart = false
++            if (!wasPending) return
++            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
++                startGuardService()
++            } else {
++                AppState.lastError = "缺少麦克风权限，无法真实采集"
++                AppState.elderStatus = "缺少麦克风权限"
++                AppState.elderRunning = false
++                refreshDynamicUi()
++                Toast.makeText(this, "未授予麦克风权限，无法开始真实守护", Toast.LENGTH_LONG).show()
++            }
++        }
++    }
++
++    private fun startGuardService() {
++        try {
++            ContextCompat.startForegroundService(
++                this, Intent(this, ElderService::class.java).setAction(ElderService.ACTION_START)
++            )
++        } catch (e: Exception) {
++            AppState.lastError = "启动前台服务失败：${e.message?.take(80)}"
++            AppState.elderStatus = "启动失败"
++            refreshDynamicUi()
++        }
++    }
++
++    private fun switchRole() {
++        if (AppState.elderRunning || ElderService.running) ElderService.requestStop(this)
++        Notifications.cancelAllReminders(this)
++        AppState.elderLastReport = "尚未上报"
++        AppState.lastError = ""
++        AppState.elderLastReminderId = ""
++        AppState.elderStartedElapsed = 0L
++        startActivity(
++            Intent(this, MainActivity::class.java).apply {
++                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
++            }
++        )
++        finish()
++    }
++
++    @Deprecated("Deprecated in Java")
++    override fun onBackPressed() {
++        if (activeTab != TAB_ACTIVE) {
++            selectTab(TAB_ACTIVE)
++        } else {
++            switchRole()
++        }
++    }
++
++    override fun onResume() {
++        super.onResume()
++        lastActiveSig = ""
++        refreshDynamicUi()
++        if (activeTab == TAB_SETTINGS) refreshTimeline(force = true)
++        if (activeTab == TAB_ACTIVE) refreshActivePageUi()
++        mainHandler.removeCallbacks(ticker)
++        mainHandler.post(ticker)
++    }
++
++    override fun onPause() {
++        mainHandler.removeCallbacks(ticker)
++        super.onPause()
++    }
++
++    override fun onDestroy() {
++        mainHandler.removeCallbacks(ticker)
++        try { db.close() } catch (_: Exception) {}
++        super.onDestroy()
++    }
++
++    private fun parseUtc(iso: String): Date? {
++        if (iso.isBlank()) return null
++        return try {
++            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
++                timeZone = TimeZone.getTimeZone("UTC")
++            }.parse(iso)
++        } catch (_: Exception) {
++            null
++        }
++    }
++
++    private fun localHm(iso: String): String =
++        parseUtc(iso)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "--:--"
++
++    private fun dayLabel(): String =
++        "今天 · " + SimpleDateFormat("M 月 d 日", Locale.CHINA).format(Date())
++
++    private fun mmss(ms: Long): String {
++        val s = (ms / 1000L).coerceAtLeast(0L)
++        return String.format(Locale.US, "%02d:%02d", s / 60L, s % 60L)
++    }
++}
+diff --git a/V2/android/app/src/main/java/com/xiaoan/v2/VoiceOrb.kt b/V2/android/app/src/main/java/com/xiaoan/v2/VoiceOrb.kt
+new file mode 100644
+--- /dev/null
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/VoiceOrb.kt
+@@ -0,0 +1,88 @@
++package com.xiaoan.v2
++
++import android.animation.ValueAnimator
++import android.content.Context
++import android.graphics.*
++import android.view.View
++import kotlin.math.*
++import kotlin.random.Random
++
++/** 本地生成云纹，动画只改变纹理坐标，不读取麦克风。 */
++internal class VoiceOrb(context: Context) : View(context) {
++    private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
++    private val circle = Path().apply { addCircle(0f,0f,1f,Path.Direction.CW) }
++    private val mesh = 32
++    private val points = FloatArray((mesh+1)*(mesh+1)*2)
++    private val cloud = makeCloud()
++    private var phase = 0f
++    private val motion = ValueAnimator.ofFloat(0f, 2f*PI.toFloat()).apply {
++        duration = 12400
++        repeatCount = ValueAnimator.INFINITE
++        interpolator = android.view.animation.LinearInterpolator()
++        addUpdateListener { phase = it.animatedValue as Float; invalidate() }
++    }
++    override fun onVisibilityAggregated(isVisible: Boolean) {
++        super.onVisibilityAggregated(isVisible)
++        if (!isVisible || (android.os.Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled())) {
++            motion.cancel()
++        } else if (!motion.isStarted) motion.start()
++    }
++    override fun onDetachedFromWindow() {
++        motion.cancel()
++        super.onDetachedFromWindow()
++    }
++
++    // Generate once per view. Four scales of smooth noise break up the edges of the mist.
++    private fun makeCloud(): Bitmap {
++        val rng = Random(51)
++        val field = FloatArray(128*128) { rng.nextFloat() - .5f }
++        fun ease(t: Float) = t*t*(3f-2f*t)
++        fun noise(x: Float,y: Float): Float {
++            val i = x.toInt()
++            val j = y.toInt()
++            val k = j*128+i
++            val a = ease(x-i)
++            val b = ease(y-j)
++            return (field[k]*(1-a)+field[k+1]*a)*(1-b) +
++                (field[k+128]*(1-a)+field[k+129]*a)*b
++        }
++        val colors = intArrayOf(0xffd3f8eb.toInt(),0xfffafffd.toInt(),0xfff5fffb.toInt(),
++            0xffb4f6dd.toInt(),0xff54dfa9.toInt(),0xff11be87.toInt(),0xff009868.toInt(),0xff00674f.toInt())
++        val side = 320
++        val pixels = IntArray(side*side)
++        for (j in 0 until side) for (i in 0 until side) {
++            val x = i*2.6f/side-1.3f
++            val y = j*2.6f/side-1.3f
++            val u = x+2f
++            val v = y+2f
++            val fog = noise(u*2.6f,v*2.6f)*.56f + noise(u*6,v*6)*.25f +
++                noise(u*14,v*14)*.10f + noise(u*32,v*32)*.036f
++            val level = y + .17f*sin(3.8f*x+.6f) + .13f*x + .18f*x*x + fog
++            val t = (3.3f+level*3.65f).coerceIn(0f,6.999f)
++            pixels[j*side+i] = androidx.core.graphics.ColorUtils.blendARGB(
++                colors[t.toInt()], colors[t.toInt()+1], t-t.toInt())
++        }
++        return Bitmap.createBitmap(pixels,side,side,Bitmap.Config.ARGB_8888)
++    }
++
++    override fun onDraw(canvas: Canvas) {
++        val radius = min(width,height)*.402f
++        if (radius <= 0f) return
++        canvas.save()
++        canvas.translate(width*.5f,height*.5f)
++        canvas.scale(radius,radius)
++        canvas.clipPath(circle)
++        var index = 0
++        for (row in 0..mesh) {
++            val y = row*2.6f/mesh-1.3f
++            val drift = .145f*sin(phase+y*2.4f)
++            for (col in 0..mesh) {
++                val x = col*2.6f/mesh-1.3f
++                points[index++] = x+drift+.051f*cos(phase*2+x*3-y*4)
++                points[index++] = y+.145f*sin(phase+x*2.3f)+.075f*cos(phase*2-x*4+y*2)
++            }
++        }
++        canvas.drawBitmapMesh(cloud,mesh,mesh,points,0,null,0,ink)
++        canvas.restore()
++    }
++}
+diff --git a/V2/android/app/src/main/java/com/xiaoan/v2/QuestionActivity.kt b/V2/android/app/src/main/java/com/xiaoan/v2/QuestionActivity.kt
+--- a/V2/android/app/src/main/java/com/xiaoan/v2/QuestionActivity.kt
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/QuestionActivity.kt
+@@ -1,270 +1,274 @@
+-package com.xiaoan.v2
+-
+-import android.app.Activity
+-import android.content.Intent
+-import android.os.Bundle
+-import android.speech.RecognizerIntent
+-import android.widget.*
+-import java.io.File
+-import java.io.IOException
+-import java.util.UUID
+-import kotlin.concurrent.thread
+-
+-/** Explicit single-turn text request. Never starts the guard or sends a reminder. */
+-class QuestionActivity : Activity() {
+-    private lateinit var input: EditText
+-    private lateinit var answer: TextView
+-    private lateinit var speak: TextView
+-    private lateinit var send: TextView
+-    private var pending = false
+-    private lateinit var local: TextView
+-    @Volatile private var listening = false
+-    @Volatile private var cancelled = false
+-    private var recognitionBusy = false
+-    private var shared = false
+-
+-    override fun onCreate(savedInstanceState: Bundle?) {
+-        super.onCreate(savedInstanceState)
+-        Ui.lightBars(this, Ui.PAPER, Ui.PAPER)
+-        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+-        val pad = Ui.dp(this, 20)
+-        val col = LinearLayout(this).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(pad, pad * 2, pad, pad * 2)
+-        }
+-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.PAPER); addView(col) })
+-        fun add(view: TextView) {
+-            col.addView(view)
+-            Ui.margin(view, 0, 0, 0, 14, this)
+-        }
+-        add(Ui.text(this, "问小安", 28f, bold = true))
+-        add(Ui.text(this, "默认在手机上转成文字，确认后交给模型回答。系统语音可能联网。家人只能看到你另行确认的留言。", 16f, Ui.MUTED))
+-        input = EditText(this).apply {
+-            hint = "说完可以修改，也可以直接打字"
+-            minLines = 2
+-            textSize = 20f
+-            filters = arrayOf(android.text.InputFilter.LengthFilter(2000))
+-            setText(savedInstanceState?.getString("question").orEmpty())
+-        }
+-        add(input)
+-        local = Ui.primaryButton(this, "说出问题").apply {
+-            setOnClickListener {
+-                if (listening) listening = false
+-                else if (!pending && !recognitionBusy) {
+-                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+-                        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 77)
+-                    else record()
+-                }
+-            }
+-        }
+-        add(local)
+-        speak = Ui.primaryButton(this, "使用系统语音", Ui.TEAL_SOFT, Ui.TEAL_DEEP).apply {
+-            setOnClickListener {
+-                if (pending) return@setOnClickListener
+-                try {
+-                    startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
+-                        .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1), 42)
+-                } catch (_: Exception) {
+-                    answer.text = "手机语音输入不可用，请直接打字。"
+-                }
+-            }
+-        }
+-        add(speak)
+-        send = Ui.primaryButton(this, "确认发送").apply { setOnClickListener { submit() } }
+-        add(send)
+-        answer = Ui.text(this, savedInstanceState?.getString("reply").orEmpty(), 20f).apply {
+-            setTextIsSelectable(true)
+-            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
+-        }
+-        add(answer)
+-        add(Ui.primaryButton(this, "向家人提需求", Ui.TEAL_SOFT, Ui.TEAL_DEEP).apply {
+-            setOnClickListener { if (!pending && !recognitionBusy && !shared) compose() }
+-        })
+-        add(Ui.primaryButton(this, "返回", Ui.WHITE, Ui.TEAL_DEEP).apply { setOnClickListener { finish() } })
+-    }
+-
+-    override fun onSaveInstanceState(outState: Bundle) {
+-        outState.putString("question", input.text.toString())
+-        outState.putString("reply", if (pending) "请求已发出，请勿重复发送。" else answer.text.toString())
+-        super.onSaveInstanceState(outState)
+-    }
+-
+-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+-        super.onActivityResult(requestCode, resultCode, data)
+-        if (requestCode != 42 || pending) return
+-        val value = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
+-        if (resultCode == RESULT_OK && !value.isNullOrBlank() && value.length <= 2000) {
+-            input.setText(value)
+-            answer.text = "请核对文字，再点确认发送。"
+-        } else answer.text = "未取得有效语音文字，没有发送。可以直接打字。"
+-    }
+-
+-    override fun onPause() {
+-        cancelled = true
+-        listening = false
+-        super.onPause()
+-    }
+-
+-    override fun onRequestPermissionsResult(code: Int, names: Array<out String>, results: IntArray) {
+-        super.onRequestPermissionsResult(code, names, results)
+-        if (code == 77) answer.text = if (results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+-            "请再点一次说出问题。" else "未开启麦克风，可以打字提问。"
+-    }
+-
+-    private fun record() {
+-        recognitionBusy = true
+-        listening = true
+-        cancelled = false
+-        speak.isEnabled = false
+-        send.isEnabled = false
+-        input.isEnabled = false
+-        local.text = "说完点这里 · 最长 12 秒"
+-        answer.text = "正在听，请说话…"
+-        thread {
+-            val result = runCatching {
+-                val min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
+-                val mic = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000,
+-                    android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT,
+-                    maxOf(min, 16000))
+-                val pcm = java.io.ByteArrayOutputStream()
+-                try {
+-                    if (listening) mic.startRecording()
+-                    val buf = ByteArray(3200)
+-                    val start = android.os.SystemClock.elapsedRealtime()
+-                    while (listening && android.os.SystemClock.elapsedRealtime() - start < 12000) {
+-                        val n = mic.read(buf, 0, buf.size)
+-                        if (n <= 0) throw IOException("录音失败")
+-                        pcm.write(buf, 0, n)
+-                    }
+-                } finally {
+-                    listening = false
+-                    if (mic.recordingState == android.media.AudioRecord.RECORDSTATE_RECORDING) mic.stop()
+-                    mic.release()
+-                }
+-                if (cancelled) return@runCatching ""
+-                runOnUiThread {
+-                    local.text = "本机识别中…"
+-                    answer.text = "已停止收音，正在整理文字。"
+-                }
+-                LocalSpeech.decode(applicationContext, pcm.toByteArray())
+-            }
+-            runOnUiThread {
+-                if (isDestroyed || isFinishing) return@runOnUiThread
+-                listening = false
+-                recognitionBusy = false
+-                speak.isEnabled = true
+-                send.isEnabled = true
+-                input.isEnabled = true
+-                local.text = "说出问题"
+-                val value = result.getOrNull()
+-                if (cancelled) answer.text = "已取消录音。"
++package com.xiaoan.v2
++
++import android.app.Activity
++import android.content.Intent
++import android.os.Bundle
++import android.speech.RecognizerIntent
++import android.widget.*
++import java.io.File
++import java.io.IOException
++import java.util.UUID
++import kotlin.concurrent.thread
++
++/** Explicit single-turn text request. Never starts the guard or sends a reminder. */
++class QuestionActivity : Activity() {
++    private lateinit var input: EditText
++    private lateinit var answer: TextView
++    private lateinit var speak: TextView
++    private lateinit var send: TextView
++    private var pending = false
++    private lateinit var local: TextView
++    @Volatile private var listening = false
++    @Volatile private var cancelled = false
++    private var recognitionBusy = false
++    private var shared = false
++
++    override fun onCreate(savedInstanceState: Bundle?) {
++        super.onCreate(savedInstanceState)
++        Ui.lightBars(this, AnbanPanels.paper, AnbanPanels.paper)
++        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
++        val pad = Ui.dp(this, 20)
++        val col = LinearLayout(this).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding(pad, pad, pad, pad * 2)
++        }
++        setContentView(ScrollView(this).apply { setBackgroundColor(AnbanPanels.paper); addView(col); AnbanPanels.safe(this) })
++        fun add(view: TextView) {
++            col.addView(view)
++            Ui.margin(view, 0, 0, 0, 14, this)
++        }
++        add(Ui.text(this, "问小安", 28f, bold = true))
++        add(Ui.text(this, "默认在手机上转成文字，确认后交给模型回答。系统语音可能联网。家人只能看到你另行确认的留言。", 16f, Ui.MUTED))
++        input = EditText(this).apply {
++            hint = "说完可以修改，也可以直接打字"
++            background = Ui.rounded(Ui.WHITE,16f,Ui.LINE,1f,this@QuestionActivity)
++            setPadding(pad,pad,pad,pad)
++            setTextColor(Ui.INK)
++            setHintTextColor(Ui.MUTED)
++            minLines = 3
++            textSize = 20f
++            filters = arrayOf(android.text.InputFilter.LengthFilter(2000))
++            setText(savedInstanceState?.getString("question").orEmpty())
++        }
++        add(input)
++        local = Ui.primaryButton(this, "说出问题").apply {
++            setOnClickListener {
++                if (listening) listening = false
++                else if (!pending && !recognitionBusy) {
++                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
++                        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 77)
++                    else record()
++                }
++            }
++        }
++        add(local)
++        speak = Ui.primaryButton(this, "使用系统语音", Ui.TEAL_SOFT, Ui.TEAL_DEEP).apply {
++            setOnClickListener {
++                if (pending) return@setOnClickListener
++                try {
++                    startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
++                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
++                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
++                        .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1), 42)
++                } catch (_: Exception) {
++                    answer.text = "手机语音输入不可用，请直接打字。"
++                }
++            }
++        }
++        add(speak)
++        send = Ui.primaryButton(this, "确认发送").apply { setOnClickListener { submit() } }
++        add(send)
++        answer = Ui.text(this, savedInstanceState?.getString("reply").orEmpty(), 20f).apply {
++            setTextIsSelectable(true)
++            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
++        }
++        add(answer)
++        add(Ui.primaryButton(this, "向家人提需求", Ui.TEAL_SOFT, Ui.TEAL_DEEP).apply {
++            setOnClickListener { if (!pending && !recognitionBusy && !shared) compose() }
++        })
++        add(Ui.primaryButton(this, "返回", Ui.WHITE, Ui.TEAL_DEEP).apply { setOnClickListener { finish() } })
++    }
++
++    override fun onSaveInstanceState(outState: Bundle) {
++        outState.putString("question", input.text.toString())
++        outState.putString("reply", if (pending) "请求已发出，请勿重复发送。" else answer.text.toString())
++        super.onSaveInstanceState(outState)
++    }
++
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        super.onActivityResult(requestCode, resultCode, data)
++        if (requestCode != 42 || pending) return
++        val value = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
++        if (resultCode == RESULT_OK && !value.isNullOrBlank() && value.length <= 2000) {
++            input.setText(value)
++            answer.text = "请核对文字，再点确认发送。"
++        } else answer.text = "未取得有效语音文字，没有发送。可以直接打字。"
++    }
++
++    override fun onPause() {
++        cancelled = true
++        listening = false
++        super.onPause()
++    }
++
++    override fun onRequestPermissionsResult(code: Int, names: Array<out String>, results: IntArray) {
++        super.onRequestPermissionsResult(code, names, results)
++        if (code == 77) answer.text = if (results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
++            "请再点一次说出问题。" else "未开启麦克风，可以打字提问。"
++    }
++
++    private fun record() {
++        recognitionBusy = true
++        listening = true
++        cancelled = false
++        speak.isEnabled = false
++        send.isEnabled = false
++        input.isEnabled = false
++        local.text = "说完点这里 · 最长 12 秒"
++        answer.text = "正在听，请说话…"
++        thread {
++            val result = runCatching {
++                val min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
++                val mic = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000,
++                    android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT,
++                    maxOf(min, 16000))
++                val pcm = java.io.ByteArrayOutputStream()
++                try {
++                    if (listening) mic.startRecording()
++                    val buf = ByteArray(3200)
++                    val start = android.os.SystemClock.elapsedRealtime()
++                    while (listening && android.os.SystemClock.elapsedRealtime() - start < 12000) {
++                        val n = mic.read(buf, 0, buf.size)
++                        if (n <= 0) throw IOException("录音失败")
++                        pcm.write(buf, 0, n)
++                    }
++                } finally {
++                    listening = false
++                    if (mic.recordingState == android.media.AudioRecord.RECORDSTATE_RECORDING) mic.stop()
++                    mic.release()
++                }
++                if (cancelled) return@runCatching ""
++                runOnUiThread {
++                    local.text = "本机识别中…"
++                    answer.text = "已停止收音，正在整理文字。"
++                }
++                LocalSpeech.decode(applicationContext, pcm.toByteArray())
++            }
++            runOnUiThread {
++                if (isDestroyed || isFinishing) return@runOnUiThread
++                listening = false
++                recognitionBusy = false
++                speak.isEnabled = true
++                send.isEnabled = true
++                input.isEnabled = true
++                local.text = "说出问题"
++                val value = result.getOrNull()
++                if (cancelled) answer.text = "已取消录音。"
+                 else if (value.isNullOrBlank()) answer.text = when (result.exceptionOrNull()) {
+                     is LinkageError -> "本机识别库不可用，请使用系统语音。"
+                     is SecurityException -> "请允许麦克风权限。"
+                     else -> "没有识别出有效文字，可重试或用系统语音。"
+-                }
+-                else {
+-                    input.setText(value)
+-                    answer.text = "请核对文字，再确认发送或向家人提需求。"
+-                }
+-            }
+-        }
+-    }
+-
+-    private fun compose() {
+-        val note = EditText(this).apply {
+-            hint = "只写想告诉家人的内容"
+-            filters = arrayOf(android.text.InputFilter.LengthFilter(200))
+-        }
+-        android.app.AlertDialog.Builder(this).setTitle("想让家人帮什么忙？")
+-            .setMessage("只发送下框中的留言，问答记录不会转发。可手动选用刚才的提问。")
+-            .setView(note).setNegativeButton("取消", null)
+-            .setNeutralButton("使用提问文字", null)
+-            .setPositiveButton("确认发给家人") { _, _ ->
+-                val msg = note.text.toString().trim()
+-                if (msg.isBlank()) {
+-                    Toast.makeText(this, "留言为空，没有发送", Toast.LENGTH_SHORT).show()
+-                    return@setPositiveButton
+-                }
+-                shared = true
+-                val app = applicationContext
+-                thread {
+-                    val ok = runCatching {
+-                        val id = UUID.randomUUID().toString()
+-                        val now = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+-                            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
+-                        val result = Net.postVoiceReport(Config.loadElder(app),
+-                            VoiceReportRequest(id, id, true, "OTHER", "OPEN", "NORMAL", msg, source = "elder_confirmed"),
+-                            ReportSegment(now, 0, 0))
+-                        result.reminderId != null
+-                    }.getOrDefault(false)
+-                    runOnUiThread {
+-                        shared = false
+-                        Toast.makeText(app, if (ok) "已发到家庭提醒" else "发送结果未确认，请先查看家庭提醒", Toast.LENGTH_LONG).show()
+-                    }
+-                }
+-            }.create().apply {
+-                show()
+-                getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+-                    note.setText(input.text.toString())
+-                }
+-            }
+-    }
+-
+-    private fun submit() {
+-        if (pending || recognitionBusy) return
+-        val text = input.text.toString().trim()
+-        if (text.isEmpty()) {
+-            input.error = "请先说出或输入问题"
+-            return
+-        }
+-        val config = Config.loadElder(this)
+-        pending = true
+-        input.isEnabled = false
+-        speak.isEnabled = false
+-        send.isEnabled = false
+-        answer.text = "小安正在想…"
+-        thread {
+-            val reply = try {
+-                Gpt.ask(config, text)
+-            } catch (_: IllegalArgumentException) {
+-                "请在开发设置中检查模型地址、模型名称和密钥。"
+-            } catch (_: java.net.SocketTimeoutException) {
+-                "等待模型超时，请检查网络。"
+-            } catch (_: java.net.UnknownHostException) {
+-                "手机无法找到模型服务器，请检查网络。"
+-            } catch (_: javax.net.ssl.SSLException) {
+-                "安全连接失败，请检查手机时间和网络。"
+-            } catch (e: IOException) {
+-                val status = Regex("HTTP ([0-9]{3})").find(e.message.orEmpty())?.groupValues?.get(1)
+-                when (status) {
+-                    "401", "403" -> "模型授权失败，请检查密钥和模型权限。"
+-                    "429" -> "模型服务繁忙或额度不足。"
+-                    "404" -> "找不到模型或接口地址。"
+-                    null -> "未收到有效回复，请检查网络或稍后再试。"
+-                    else -> "模型请求失败（$status），请稍后再试。"
+-                }
+-            } catch (_: Exception) {
+-                "本次提问未完成。"
+-            }
+-            val saved = runCatching {
+-                val dir = File(filesDir, "conversations").apply { mkdirs() }
+-                File(dir, "question_${UUID.randomUUID()}.md").writeText(
+-                    "# 问小安\n\n## 提问\n\n${text.prependIndent()}\n\n## 回复\n\n${reply.prependIndent()}\n",
+-                    Charsets.UTF_8)
+-            }.isSuccess
+-            runOnUiThread {
+-                if (!isDestroyed && !isFinishing) {
+-                    pending = false
+-                    input.isEnabled = true
+-                    speak.isEnabled = true
+-                    send.isEnabled = true
+-                    answer.text = reply + if (saved) "" else "\n本机保存失败。"
+-                }
+-            }
+-        }
+-    }
+-}
+-
++                }
++                else {
++                    input.setText(value)
++                    answer.text = "请核对文字，再确认发送或向家人提需求。"
++                }
++            }
++        }
++    }
++
++    private fun compose() {
++        val note = EditText(this).apply {
++            hint = "只写想告诉家人的内容"
++            filters = arrayOf(android.text.InputFilter.LengthFilter(200))
++        }
++        android.app.AlertDialog.Builder(this).setTitle("想让家人帮什么忙？")
++            .setMessage("只发送下框中的留言，问答记录不会转发。可手动选用刚才的提问。")
++            .setView(note).setNegativeButton("取消", null)
++            .setNeutralButton("使用提问文字", null)
++            .setPositiveButton("确认发给家人") { _, _ ->
++                val msg = note.text.toString().trim()
++                if (msg.isBlank()) {
++                    Toast.makeText(this, "留言为空，没有发送", Toast.LENGTH_SHORT).show()
++                    return@setPositiveButton
++                }
++                shared = true
++                val app = applicationContext
++                thread {
++                    val ok = runCatching {
++                        val id = UUID.randomUUID().toString()
++                        val now = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
++                            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
++                        val result = Net.postVoiceReport(Config.loadElder(app),
++                            VoiceReportRequest(id, id, true, "OTHER", "OPEN", "NORMAL", msg, source = "elder_confirmed"),
++                            ReportSegment(now, 0, 0))
++                        result.reminderId != null
++                    }.getOrDefault(false)
++                    runOnUiThread {
++                        shared = false
++                        Toast.makeText(app, if (ok) "已发到家庭提醒" else "发送结果未确认，请先查看家庭提醒", Toast.LENGTH_LONG).show()
++                    }
++                }
++            }.create().apply {
++                show()
++                getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
++                    note.setText(input.text.toString())
++                }
++            }
++    }
++
++    private fun submit() {
++        if (pending || recognitionBusy) return
++        val text = input.text.toString().trim()
++        if (text.isEmpty()) {
++            input.error = "请先说出或输入问题"
++            return
++        }
++        val config = Config.loadElder(this)
++        pending = true
++        input.isEnabled = false
++        speak.isEnabled = false
++        send.isEnabled = false
++        answer.text = "小安正在想…"
++        thread {
++            val reply = try {
++                Gpt.ask(config, text)
++            } catch (_: IllegalArgumentException) {
++                "请在开发设置中检查模型地址、模型名称和密钥。"
++            } catch (_: java.net.SocketTimeoutException) {
++                "等待模型超时，请检查网络。"
++            } catch (_: java.net.UnknownHostException) {
++                "手机无法找到模型服务器，请检查网络。"
++            } catch (_: javax.net.ssl.SSLException) {
++                "安全连接失败，请检查手机时间和网络。"
++            } catch (e: IOException) {
++                val status = Regex("HTTP ([0-9]{3})").find(e.message.orEmpty())?.groupValues?.get(1)
++                when (status) {
++                    "401", "403" -> "模型授权失败，请检查密钥和模型权限。"
++                    "429" -> "模型服务繁忙或额度不足。"
++                    "404" -> "找不到模型或接口地址。"
++                    null -> "未收到有效回复，请检查网络或稍后再试。"
++                    else -> "模型请求失败（$status），请稍后再试。"
++                }
++            } catch (_: Exception) {
++                "本次提问未完成。"
++            }
++            val saved = runCatching {
++                val dir = File(filesDir, "conversations").apply { mkdirs() }
++                File(dir, "question_${UUID.randomUUID()}.md").writeText(
++                    "# 问小安\n\n## 提问\n\n${text.prependIndent()}\n\n## 回复\n\n${reply.prependIndent()}\n",
++                    Charsets.UTF_8)
++            }.isSuccess
++            runOnUiThread {
++                if (!isDestroyed && !isFinishing) {
++                    pending = false
++                    input.isEnabled = true
++                    speak.isEnabled = true
++                    send.isEnabled = true
++                    answer.text = reply + if (saved) "" else "\n本机保存失败。"
++                }
++            }
++        }
++    }
++}
++
+diff --git a/V2/android/app/src/main/java/com/xiaoan/v2/SettingsForm.kt b/V2/android/app/src/main/java/com/xiaoan/v2/SettingsForm.kt
+--- a/V2/android/app/src/main/java/com/xiaoan/v2/SettingsForm.kt
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/SettingsForm.kt
+@@ -1,309 +1,311 @@
+-package com.xiaoan.v2
+-
+-import android.app.Activity
+-import android.graphics.Paint
+-import android.text.InputType
+-import android.view.Gravity
+-import android.view.View
+-import android.widget.EditText
+-import android.widget.LinearLayout
+-import android.widget.TextView
+-import android.widget.Toast
+-
+-object SettingsUi {
+-    fun banner(activity: Activity, text: String): TextView =
+-        Ui.text(activity, text, 14f, 0xFF74521F.toInt(), lineSpacing = 1.45f).apply {
+-            setPadding(Ui.dp(activity, 12), Ui.dp(activity, 11), Ui.dp(activity, 12), Ui.dp(activity, 11))
+-            background = Ui.rounded(0xB8FBF0DC.toInt(), 12f, 0x299A5B0A, 1f, activity)
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { bottomMargin = Ui.dp(activity, 11) }
+-        }
+-
+-    fun formCard(activity: Activity): LinearLayout =
+-        LinearLayout(activity).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(Ui.dp(activity, 13), Ui.dp(activity, 13), Ui.dp(activity, 13), Ui.dp(activity, 12))
+-            background = Ui.rounded(Ui.SURFACE, 17f, Ui.LINE, 1f, activity)
+-            elevation = Ui.dpFloat(activity, 1f)
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { bottomMargin = Ui.dp(activity, 10) }
+-        }
+-
+-    fun cardTitle(activity: Activity, text: String): TextView =
+-        Ui.text(activity, text, 15.5f, Ui.TEAL_DEEP, bold = true).apply {
+-            Ui.margin(this, 0, 0, 0, 8, activity)
+-        }
+-
+-    fun field(activity: Activity, label: String, edit: EditText): LinearLayout =
+-        LinearLayout(activity).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { bottomMargin = Ui.dp(activity, 8) }
+-            addView(Ui.text(activity, label, 14f, 0xFF5E6B65.toInt()))
+-            edit.layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { topMargin = Ui.dp(activity, 4) }
+-            addView(edit)
+-        }
+-
+-    fun helper(activity: Activity, text: String): TextView =
+-        Ui.text(activity, text, 13f, 0xFF86918C.toInt(), lineSpacing = 1.45f)
+-
+-    fun linkButton(activity: Activity, label: String): TextView =
+-        Ui.text(activity, label, 15.5f, Ui.TEAL_DEEP, bold = true, gravity = Gravity.CENTER).apply {
+-            paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
+-            isClickable = true
+-            isFocusable = true
+-            minimumHeight = Ui.dp(activity, 48)
+-            gravity = Gravity.CENTER
+-            setPadding(Ui.dp(activity, 12), Ui.dp(activity, 12), Ui.dp(activity, 12), Ui.dp(activity, 12))
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            )
+-        }
+-}
+-
+-/** 老人端连接与模型表单（老人端设置页与独立设置页共用）；凭据栏始终空白、不回显密钥；强制真实模式。 */
+-class ElderSettingsForm(
+-    private val activity: Activity,
+-    private val onSaved: (() -> Unit)? = null,
+-    private val onSwitchRole: (() -> Unit)? = null
+-) {
+-    private var saved: AppConfig = Config.loadElder(activity)
+-    private lateinit var serverEdit: EditText
+-    private lateinit var tokenEdit: EditText
+-    private lateinit var endpointEdit: EditText
+-    private lateinit var modelEdit: EditText
+-    private lateinit var keyEdit: EditText
+-    val view: LinearLayout
+-
+-    init {
+-        val ctx = activity
+-        view = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+-        view.addView(
+-            SettingsUi.banner(
+-                ctx,
+-                "请将手机和家庭后端连接到同一个局域网。\n" +
+-                    "守护在手机上识别语音，将转写文字发给模型分析；完整逐句记录只保存在这台手机。"
+-            )
+-        )
+-
+-        val backend = SettingsUi.formCard(ctx)
+-        backend.addView(SettingsUi.cardTitle(ctx, "局域网后端"))
+-        serverEdit = Ui.edit(
+-            ctx, "http://127.0.0.1:8000", saved.serverBaseUrl,
+-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+-        ).apply { contentDescription = "setupServer" }
+-        backend.addView(SettingsUi.field(ctx, "服务端地址", serverEdit))
+-        tokenEdit = Ui.edit(
+-            ctx, tokenHint(), "",
+-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+-        ).apply { contentDescription = "setupElderToken" }
+-        backend.addView(SettingsUi.field(ctx, "老人端 Token", tokenEdit))
+-        backend.addView(SettingsUi.helper(ctx, "凭据只保存在这台手机，不在页面回显；留空保留已保存值。"))
+-        if (Config.demo) {
+-            backend.removeAllViews()
+-            backend.addView(SettingsUi.cardTitle(ctx, "双端测试 · 自动连接"))
+-            backend.addView(SettingsUi.helper(ctx, saved.serverBaseUrl))
+-        }
+-        view.addView(backend)
+-
+-        val gpt = SettingsUi.formCard(ctx)
+-        gpt.addView(SettingsUi.cardTitle(ctx, "GPT 直连"))
+-        endpointEdit = Ui.edit(
+-            ctx, "https://…/v1/chat/completions", saved.gptEndpoint,
+-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+-        ).apply { contentDescription = "setupGptEndpoint" }
+-        gpt.addView(SettingsUi.field(ctx, "Endpoint", endpointEdit))
+-
+-        val two = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.HORIZONTAL
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { bottomMargin = Ui.dp(ctx, 8) }
+-        }
+-        val modelCol = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+-        }
+-        modelCol.addView(Ui.text(ctx, "模型 ID", 14f, 0xFF5E6B65.toInt()))
+-        modelEdit = Ui.edit(ctx, "模型 ID", saved.gptModel, InputType.TYPE_CLASS_TEXT).apply {
+-            textSize = 15f
+-            contentDescription = "setupGptModel"
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { topMargin = Ui.dp(ctx, 4) }
+-        }
+-        modelCol.addView(modelEdit)
+-        val keyCol = LinearLayout(ctx).apply {
+-            orientation = LinearLayout.VERTICAL
+-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+-                marginStart = Ui.dp(ctx, 8)
+-            }
+-        }
+-        keyCol.addView(Ui.text(ctx, "API Key", 14f, 0xFF5E6B65.toInt()))
+-        keyEdit = Ui.edit(
+-            ctx, keyHint(), "",
+-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+-        ).apply {
+-            textSize = 15f
+-            contentDescription = "setupGptApiKey"
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { topMargin = Ui.dp(ctx, 4) }
+-        }
+-        keyCol.addView(keyEdit)
+-        two.addView(modelCol)
+-        two.addView(keyCol)
+-        gpt.addView(two)
+-        gpt.addView(SettingsUi.helper(ctx, "真实模式固定开启。API Key 只保存在这台手机，不回显、不写入日志。"))
+-        if (Config.fixedModel) {
+-            gpt.removeAllViews()
+-            gpt.addView(SettingsUi.cardTitle(ctx, "Custom · " + Config.CUSTOM_MODEL))
+-            gpt.addView(SettingsUi.helper(ctx, "专用演示包已内置密钥，请勿转发。开启守护后转写文字会发送至 " + Config.CUSTOM_ENDPOINT))
+-        }
+-        view.addView(gpt)
+-
+-        val saveBtn = Ui.primaryButton(ctx, "保存设置", minHeightDp = 52).apply {
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { bottomMargin = Ui.dp(ctx, 4) }
+-            setOnClickListener { save() }
+-        }
+-        if (!Config.demo) view.addView(saveBtn)
+-        val switchLink = SettingsUi.linkButton(ctx, "切换角色").apply {
+-            setOnClickListener { onSwitchRole?.invoke() }
+-        }
+-        view.addView(switchLink)
+-    }
+-
+-    private fun tokenHint(): String =
+-        if (saved.elderToken.isNotBlank()) "已保存，留空保持不变" else "请输入老人端 Token"
+-
+-    private fun keyHint(): String =
+-        if (saved.gptApiKey.isNotBlank()) "已保存，留空不变" else "请输入 API Key"
+-
+-    fun save(): Boolean {
+-        if (Config.demo) return true
+-        val ctx = activity
+-        val server = serverEdit.text.toString().trim().trimEnd('/')
+-        try {
+-            Net.baseUrl(AppConfig(serverBaseUrl = server, elderToken = "", familyToken = ""))
+-        } catch (_: Exception) {
+-            Toast.makeText(ctx, "服务端地址需以 http:// 或 https:// 开头", Toast.LENGTH_LONG).show()
+-            return false
+-        }
+-        val tokenInput = tokenEdit.text.toString().trim()
+-        val token = if (tokenInput.isNotEmpty()) tokenInput else saved.elderToken
+-        if (token.isEmpty()) {
+-            Toast.makeText(ctx, "请填写老人端 Token", Toast.LENGTH_SHORT).show()
+-            return false
+-        }
+-        val endpoint = endpointEdit.text.toString().trim()
+-        val model = modelEdit.text.toString().trim()
+-        val keyInput = keyEdit.text.toString().trim()
+-        val key = if (keyInput.isNotEmpty()) keyInput else saved.gptApiKey
+-        if (endpoint.isEmpty() || !(endpoint.startsWith("http://") || endpoint.startsWith("https://"))) {
+-            Toast.makeText(ctx, "真实模式需填写完整的模型 Endpoint（http/https）", Toast.LENGTH_LONG).show()
+-            return false
+-        }
+-        if (model.isEmpty()) {
+-            Toast.makeText(ctx, "请填写模型 ID", Toast.LENGTH_SHORT).show()
+-            return false
+-        }
+-        if (key.isEmpty()) {
+-            Toast.makeText(ctx, "请填写模型 API Key", Toast.LENGTH_SHORT).show()
+-            return false
+-        }
+-        Config.saveElder(ctx, server, token, endpoint, model, key, false)
+-        saved = Config.loadElder(ctx)
+-        tokenEdit.setText("")
+-        keyEdit.setText("")
+-        tokenEdit.hint = tokenHint()
+-        keyEdit.hint = keyHint()
+-        Toast.makeText(ctx, "设置已保存到本机", Toast.LENGTH_SHORT).show()
+-        onSaved?.invoke()
+-        return true
+-    }
+-}
+-
+-/** 子女端连接表单：只加载/保存服务端地址与子女端 Token，不加载老人 Token、GPT 配置或原文。 */
+-class ChildSettingsForm(
+-    private val activity: Activity,
+-    private val onSaved: (() -> Unit)? = null,
+-    private val onBack: (() -> Unit)? = null
+-) {
+-    private var saved: AppConfig = Config.loadChild(activity)
+-    private lateinit var serverEdit: EditText
+-    private lateinit var tokenEdit: EditText
+-    val view: LinearLayout
+-
+-    init {
+-        val ctx = activity
+-        view = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+-        view.addView(SettingsUi.banner(ctx, "请将手机和家庭后端连接到同一个局域网。"))
+-
+-        val card = SettingsUi.formCard(ctx)
+-        card.addView(SettingsUi.cardTitle(ctx, "局域网后端"))
+-        serverEdit = Ui.edit(
+-            ctx, "http://127.0.0.1:8000", saved.serverBaseUrl,
+-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+-        ).apply { contentDescription = "setupServer" }
+-        card.addView(SettingsUi.field(ctx, "服务端地址", serverEdit))
+-        tokenEdit = Ui.edit(
+-            ctx,
+-            if (saved.familyToken.isNotBlank()) "已保存，留空保持不变" else "请输入子女端 Token",
+-            "",
+-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+-        ).apply { contentDescription = "setupFamilyToken" }
+-        card.addView(SettingsUi.field(ctx, "子女端 Token", tokenEdit))
+-        card.addView(SettingsUi.helper(ctx, "只保存服务端地址与子女端 Token；凭据不在页面回显。"))
+-        if (Config.demo) {
+-            card.removeAllViews()
+-            card.addView(SettingsUi.cardTitle(ctx, "双端测试 · 自动连接"))
+-            card.addView(SettingsUi.helper(ctx, saved.serverBaseUrl))
+-        }
+-        view.addView(card)
+-
+-        val saveBtn = Ui.primaryButton(ctx, "保存设置", minHeightDp = 52).apply {
+-            layoutParams = LinearLayout.LayoutParams(
+-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+-            ).apply { bottomMargin = Ui.dp(ctx, 4) }
+-            setOnClickListener { save() }
+-        }
+-        if (!Config.demo) view.addView(saveBtn)
+-        val backLink = SettingsUi.linkButton(ctx, "返回角色入口").apply {
+-            setOnClickListener { onBack?.invoke() }
+-        }
+-        view.addView(backLink)
+-    }
+-
+-    fun save(): Boolean {
+-        if (Config.demo) return true
+-        val ctx = activity
+-        val server = serverEdit.text.toString().trim().trimEnd('/')
+-        try {
+-            Net.baseUrl(AppConfig(serverBaseUrl = server, elderToken = "", familyToken = ""))
+-        } catch (_: Exception) {
+-            Toast.makeText(ctx, "服务端地址需以 http:// 或 https:// 开头", Toast.LENGTH_LONG).show()
+-            return false
+-        }
+-        val tokenInput = tokenEdit.text.toString().trim()
+-        val token = if (tokenInput.isNotEmpty()) tokenInput else saved.familyToken
+-        if (token.isEmpty()) {
+-            Toast.makeText(ctx, "请填写子女端 Token", Toast.LENGTH_SHORT).show()
+-            return false
+-        }
+-        Config.saveChild(ctx, server, token)
+-        saved = Config.loadChild(ctx)
+-        tokenEdit.setText("")
+-        tokenEdit.hint = "已保存，留空保持不变"
+-        Toast.makeText(ctx, "配置已保存到本机", Toast.LENGTH_SHORT).show()
+-        onSaved?.invoke()
+-        return true
+-    }
+-}
+-
++package com.xiaoan.v2
++
++import android.app.Activity
++import android.graphics.Paint
++import android.text.InputType
++import android.view.Gravity
++import android.view.View
++import android.widget.EditText
++import android.widget.LinearLayout
++import android.widget.TextView
++import android.widget.Toast
++
++object SettingsUi {
++    fun banner(activity: Activity, text: String): TextView =
++        Ui.text(activity, text, 14f, 0xFF74521F.toInt(), lineSpacing = 1.45f).apply {
++            setPadding(Ui.dp(activity, 12), Ui.dp(activity, 11), Ui.dp(activity, 12), Ui.dp(activity, 11))
++            background = Ui.rounded(0xB8FBF0DC.toInt(), 12f, 0x299A5B0A, 1f, activity)
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { bottomMargin = Ui.dp(activity, 11) }
++        }
++
++    fun formCard(activity: Activity): LinearLayout =
++        LinearLayout(activity).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding(Ui.dp(activity, 13), Ui.dp(activity, 13), Ui.dp(activity, 13), Ui.dp(activity, 12))
++            background = Ui.rounded(Ui.SURFACE, 17f, Ui.LINE, 1f, activity)
++            elevation = Ui.dpFloat(activity, 1f)
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { bottomMargin = Ui.dp(activity, 10) }
++        }
++
++    fun cardTitle(activity: Activity, text: String): TextView =
++        Ui.text(activity, text, 15.5f, Ui.TEAL_DEEP, bold = true).apply {
++            Ui.margin(this, 0, 0, 0, 8, activity)
++        }
++
++    fun field(activity: Activity, label: String, edit: EditText): LinearLayout =
++        LinearLayout(activity).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { bottomMargin = Ui.dp(activity, 8) }
++            addView(Ui.text(activity, label, 14f, 0xFF5E6B65.toInt()))
++            edit.layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { topMargin = Ui.dp(activity, 4) }
++            addView(edit)
++        }
++
++    fun helper(activity: Activity, text: String): TextView =
++        Ui.text(activity, text, 13f, 0xFF86918C.toInt(), lineSpacing = 1.45f)
++
++    fun linkButton(activity: Activity, label: String): TextView =
++        Ui.text(activity, label, 15.5f, Ui.TEAL_DEEP, bold = true, gravity = Gravity.CENTER).apply {
++            paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG
++            isClickable = true
++            isFocusable = true
++            minimumHeight = Ui.dp(activity, 48)
++            gravity = Gravity.CENTER
++            setPadding(Ui.dp(activity, 12), Ui.dp(activity, 12), Ui.dp(activity, 12), Ui.dp(activity, 12))
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            )
++        }
++}
++
++/** 老人端连接与模型表单（老人端设置页与独立设置页共用）；凭据栏始终空白、不回显密钥；强制真实模式。 */
++class ElderSettingsForm(
++    private val activity: Activity,
++    private val onSaved: (() -> Unit)? = null,
++    private val onSwitchRole: (() -> Unit)? = null
++) {
++    private var saved: AppConfig = Config.loadElder(activity)
++    private lateinit var serverEdit: EditText
++    private lateinit var tokenEdit: EditText
++    private lateinit var endpointEdit: EditText
++    private lateinit var modelEdit: EditText
++    private lateinit var keyEdit: EditText
++    val view: LinearLayout
++
++    init {
++        val ctx = activity
++        view = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
++        view.addView(
++            SettingsUi.banner(
++                ctx,
++                "请将手机和家庭后端连接到同一个局域网。\n" +
++                    "守护在手机上识别语音，将转写文字发给模型分析；完整逐句记录只保存在这台手机。"
++            )
++        )
++
++        val backend = SettingsUi.formCard(ctx)
++        backend.addView(SettingsUi.cardTitle(ctx, "局域网后端"))
++        serverEdit = Ui.edit(
++            ctx, "http://127.0.0.1:8000", saved.serverBaseUrl,
++            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
++        ).apply { contentDescription = "setupServer" }
++        backend.addView(SettingsUi.field(ctx, "服务端地址", serverEdit))
++        tokenEdit = Ui.edit(
++            ctx, tokenHint(), "",
++            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
++        ).apply { contentDescription = "setupElderToken" }
++        backend.addView(SettingsUi.field(ctx, "老人端 Token", tokenEdit))
++        backend.addView(SettingsUi.helper(ctx, "凭据只保存在这台手机，不在页面回显；留空保留已保存值。"))
++        if (Config.demo) {
++            backend.removeAllViews()
++            backend.addView(SettingsUi.cardTitle(ctx, "双端测试 · 自动连接"))
++            backend.addView(SettingsUi.helper(ctx, saved.serverBaseUrl))
++        }
++        view.addView(backend)
++
++        val gpt = SettingsUi.formCard(ctx)
++        gpt.addView(SettingsUi.cardTitle(ctx, "GPT 直连"))
++        endpointEdit = Ui.edit(
++            ctx, "https://…/v1/chat/completions", saved.gptEndpoint,
++            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
++        ).apply { contentDescription = "setupGptEndpoint" }
++        gpt.addView(SettingsUi.field(ctx, "Endpoint", endpointEdit))
++
++        val two = LinearLayout(ctx).apply {
++            orientation = LinearLayout.HORIZONTAL
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { bottomMargin = Ui.dp(ctx, 8) }
++        }
++        val modelCol = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
++        }
++        modelCol.addView(Ui.text(ctx, "模型 ID", 14f, 0xFF5E6B65.toInt()))
++        modelEdit = Ui.edit(ctx, "模型 ID", saved.gptModel, InputType.TYPE_CLASS_TEXT).apply {
++            textSize = 15f
++            contentDescription = "setupGptModel"
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { topMargin = Ui.dp(ctx, 4) }
++        }
++        modelCol.addView(modelEdit)
++        val keyCol = LinearLayout(ctx).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
++                marginStart = Ui.dp(ctx, 8)
++            }
++        }
++        keyCol.addView(Ui.text(ctx, "API Key", 14f, 0xFF5E6B65.toInt()))
++        keyEdit = Ui.edit(
++            ctx, keyHint(), "",
++            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
++        ).apply {
++            textSize = 15f
++            contentDescription = "setupGptApiKey"
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { topMargin = Ui.dp(ctx, 4) }
++        }
++        keyCol.addView(keyEdit)
++        two.orientation=LinearLayout.VERTICAL
++        two.addView(modelCol,LinearLayout.LayoutParams(-1,-2))
++        two.addView(keyCol,LinearLayout.LayoutParams(-1,-2).apply { topMargin=Ui.dp(ctx,12) })
++        gpt.addView(two)
++        gpt.addView(SettingsUi.helper(ctx, "真实模式固定开启。API Key 只保存在这台手机，不回显、不写入日志。"))
++        if (Config.fixedModel) {
++            gpt.removeAllViews()
++            gpt.addView(SettingsUi.cardTitle(ctx, "Custom · " + Config.CUSTOM_MODEL))
++            gpt.addView(SettingsUi.helper(ctx, "专用演示包已内置密钥，请勿转发。开启守护后转写文字会发送至 " + Config.CUSTOM_ENDPOINT))
++        }
++        view.addView(gpt)
++
++        val saveBtn = Ui.primaryButton(ctx, "保存设置", minHeightDp = 52).apply {
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { bottomMargin = Ui.dp(ctx, 4) }
++            setOnClickListener { save() }
++        }
++        if (!Config.demo) view.addView(saveBtn)
++        val switchLink = SettingsUi.linkButton(ctx, "切换角色").apply {
++            setOnClickListener { onSwitchRole?.invoke() }
++        }
++        if (onSwitchRole != null) view.addView(switchLink)
++    }
++
++    private fun tokenHint(): String =
++        if (saved.elderToken.isNotBlank()) "已保存，留空保持不变" else "请输入老人端 Token"
++
++    private fun keyHint(): String =
++        if (saved.gptApiKey.isNotBlank()) "已保存，留空不变" else "请输入 API Key"
++
++    fun save(): Boolean {
++        if (Config.demo) return true
++        val ctx = activity
++        val server = serverEdit.text.toString().trim().trimEnd('/')
++        try {
++            Net.baseUrl(AppConfig(serverBaseUrl = server, elderToken = "", familyToken = ""))
++        } catch (_: Exception) {
++            Toast.makeText(ctx, "服务端地址需以 http:// 或 https:// 开头", Toast.LENGTH_LONG).show()
++            return false
++        }
++        val tokenInput = tokenEdit.text.toString().trim()
++        val token = if (tokenInput.isNotEmpty()) tokenInput else saved.elderToken
++        if (token.isEmpty()) {
++            Toast.makeText(ctx, "请填写老人端 Token", Toast.LENGTH_SHORT).show()
++            return false
++        }
++        val endpoint = endpointEdit.text.toString().trim()
++        val model = modelEdit.text.toString().trim()
++        val keyInput = keyEdit.text.toString().trim()
++        val key = if (keyInput.isNotEmpty()) keyInput else saved.gptApiKey
++        if (endpoint.isEmpty() || !(endpoint.startsWith("http://") || endpoint.startsWith("https://"))) {
++            Toast.makeText(ctx, "真实模式需填写完整的模型 Endpoint（http/https）", Toast.LENGTH_LONG).show()
++            return false
++        }
++        if (model.isEmpty()) {
++            Toast.makeText(ctx, "请填写模型 ID", Toast.LENGTH_SHORT).show()
++            return false
++        }
++        if (key.isEmpty()) {
++            Toast.makeText(ctx, "请填写模型 API Key", Toast.LENGTH_SHORT).show()
++            return false
++        }
++        Config.saveElder(ctx, server, token, endpoint, model, key, false)
++        saved = Config.loadElder(ctx)
++        tokenEdit.setText("")
++        keyEdit.setText("")
++        tokenEdit.hint = tokenHint()
++        keyEdit.hint = keyHint()
++        Toast.makeText(ctx, "设置已保存到本机", Toast.LENGTH_SHORT).show()
++        onSaved?.invoke()
++        return true
++    }
++}
++
++/** 子女端连接表单：只加载/保存服务端地址与子女端 Token，不加载老人 Token、GPT 配置或原文。 */
++class ChildSettingsForm(
++    private val activity: Activity,
++    private val onSaved: (() -> Unit)? = null,
++    private val onBack: (() -> Unit)? = null
++) {
++    private var saved: AppConfig = Config.loadChild(activity)
++    private lateinit var serverEdit: EditText
++    private lateinit var tokenEdit: EditText
++    val view: LinearLayout
++
++    init {
++        val ctx = activity
++        view = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
++        view.addView(SettingsUi.banner(ctx, "请将手机和家庭后端连接到同一个局域网。"))
++
++        val card = SettingsUi.formCard(ctx)
++        card.addView(SettingsUi.cardTitle(ctx, "局域网后端"))
++        serverEdit = Ui.edit(
++            ctx, "http://127.0.0.1:8000", saved.serverBaseUrl,
++            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
++        ).apply { contentDescription = "setupServer" }
++        card.addView(SettingsUi.field(ctx, "服务端地址", serverEdit))
++        tokenEdit = Ui.edit(
++            ctx,
++            if (saved.familyToken.isNotBlank()) "已保存，留空保持不变" else "请输入子女端 Token",
++            "",
++            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
++        ).apply { contentDescription = "setupFamilyToken" }
++        card.addView(SettingsUi.field(ctx, "子女端 Token", tokenEdit))
++        card.addView(SettingsUi.helper(ctx, "只保存服务端地址与子女端 Token；凭据不在页面回显。"))
++        if (Config.demo) {
++            card.removeAllViews()
++            card.addView(SettingsUi.cardTitle(ctx, "双端测试 · 自动连接"))
++            card.addView(SettingsUi.helper(ctx, saved.serverBaseUrl))
++        }
++        view.addView(card)
++
++        val saveBtn = Ui.primaryButton(ctx, "保存设置", minHeightDp = 52).apply {
++            layoutParams = LinearLayout.LayoutParams(
++                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
++            ).apply { bottomMargin = Ui.dp(ctx, 4) }
++            setOnClickListener { save() }
++        }
++        if (!Config.demo) view.addView(saveBtn)
++        onBack?.let { back ->
++            view.addView(SettingsUi.linkButton(ctx, "返回角色入口").apply {
++                setOnClickListener { back() }
++            })
++        }
++    }
++
++    fun save(): Boolean {
++        if (Config.demo) return true
++        val ctx = activity
++        val server = serverEdit.text.toString().trim().trimEnd('/')
++        try {
++            Net.baseUrl(AppConfig(serverBaseUrl = server, elderToken = "", familyToken = ""))
++        } catch (_: Exception) {
++            Toast.makeText(ctx, "服务端地址需以 http:// 或 https:// 开头", Toast.LENGTH_LONG).show()
++            return false
++        }
++        val tokenInput = tokenEdit.text.toString().trim()
++        val token = if (tokenInput.isNotEmpty()) tokenInput else saved.familyToken
++        if (token.isEmpty()) {
++            Toast.makeText(ctx, "请填写子女端 Token", Toast.LENGTH_SHORT).show()
++            return false
++        }
++        Config.saveChild(ctx, server, token)
++        saved = Config.loadChild(ctx)
++        tokenEdit.setText("")
++        tokenEdit.hint = "已保存，留空保持不变"
++        Toast.makeText(ctx, "配置已保存到本机", Toast.LENGTH_SHORT).show()
++        onSaved?.invoke()
++        return true
++    }
++}
++
+diff --git a/V2/android/app/src/main/java/com/xiaoan/v2/AssistActivity.kt b/V2/android/app/src/main/java/com/xiaoan/v2/AssistActivity.kt
+--- a/V2/android/app/src/main/java/com/xiaoan/v2/AssistActivity.kt
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/AssistActivity.kt
+@@ -1,272 +1,274 @@
+-package com.xiaoan.v2
+-
+-import android.app.Activity
+-import android.app.KeyguardManager
+-import android.os.Bundle
+-import android.os.Handler
+-import android.os.Looper
+-import android.os.SystemClock
+-import android.text.InputType
+-import android.widget.*
+-import okhttp3.MediaType.Companion.toMediaType
+-import okhttp3.Request
+-import okhttp3.RequestBody.Companion.toRequestBody
+-import org.json.JSONObject
+-import java.util.concurrent.TimeUnit
+-import kotlin.concurrent.thread
+-
+-class AssistActivity : Activity() {
+-    private val elder by lazy { intent.getBooleanExtra("elder", false) }
+-    private val prefs by lazy { getSharedPreferences("assist", 0) }
+-    private val cfg by lazy { if (elder) Config.loadElder(this) else Config.loadChild(this) }
+-    private val token by lazy { if (elder) cfg.elderToken else cfg.familyToken }
+-    private val scope by lazy { if (elder) "elder" else "family" }
+-    private val http = Net.http.newBuilder().followRedirects(false).retryOnConnectionFailure(false)
+-        .callTimeout(28, TimeUnit.SECONDS).readTimeout(25, TimeUnit.SECONDS).build()
+-    private val handler = Handler(Looper.getMainLooper())
+-    private val poll = Runnable { if (active && !busy) request("status") }
+-    private var active = false
+-    private var generation = 0
+-    private var busy = false
+-    private var ticket = ""
+-    private var code = ""
+-    private var state = ""
+-    private var error = ""
+-    private lateinit var column: LinearLayout
+-    private lateinit var pin: EditText
+-    private lateinit var prompt: EditText
+-    private var plan: JSONObject? = null
+-
+-    private fun performAction(): String {
+-        val intent = when (plan?.optString("action")) {
+-            "GUIDE" -> return "DONE"
+-            "WIFI" -> android.provider.Settings.ACTION_WIFI_SETTINGS
+-            "BLUETOOTH" -> android.provider.Settings.ACTION_BLUETOOTH_SETTINGS
+-            "SOUND" -> android.provider.Settings.ACTION_SOUND_SETTINGS
+-            "DISPLAY" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
+-            "BATTERY" -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
+-            "DATE" -> android.provider.Settings.ACTION_DATE_SETTINGS
+-            else -> return "FAILED"
+-        }
+-        return try {
+-            startActivity(android.content.Intent(intent))
+-            "OPENED"
+-        } catch (_: Exception) { "FAILED" }
+-    }
+-
+-
+-    override fun onCreate(savedInstanceState: Bundle?) {
+-        super.onCreate(savedInstanceState)
+-        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+-        val pad = Ui.dp(this, 22)
+-        column = LinearLayout(this).apply {
+-            orientation = LinearLayout.VERTICAL
+-            setPadding(pad, pad * 2, pad, pad * 2)
+-        }
+-        setContentView(ScrollView(this).apply {
+-            setBackgroundColor(0xFFF5F8F4.toInt())
+-            addView(column)
+-        })
+-        pin = EditText(this).apply {
+-            hint = "家人手机上的 8 位协助码"
+-            inputType = InputType.TYPE_CLASS_NUMBER
+-            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
+-        }
+-        prompt = EditText(this).apply {
+-            hint = "说说希望家人得到什么帮助"
+-            filters = arrayOf(android.text.InputFilter.LengthFilter(200))
+-        }
+-        if (prefs.getString(scope+"Server", "") == cfg.serverBaseUrl) {
+-            ticket = prefs.getString(scope+"Ticket", "").orEmpty()
+-            code = prefs.getString(scope+"Code", "").orEmpty()
+-        }
+-    }
+-
+-    override fun onResume() {
+-        super.onResume()
+-        active = true
+-        if (ticket.isNotEmpty() && !busy) request("status") else render()
+-    }
+-
+-    override fun onPause() {
+-        active = false
+-        generation++
+-        handler.removeCallbacks(poll)
+-        super.onPause()
+-    }
+-
+-    private fun label(value: String, size: Float = 17f, color: Int = Ui.INK) {
+-        column.addView(Ui.text(this, value, size, color, bold = size >= 21f).apply {
+-            setPadding(0, 12, 0, 24)
+-        })
+-    }
+-
+-    private fun button(title: String, secondary: Boolean = false, action: () -> Unit) {
+-        val view = Ui.primaryButton(this, title, if (secondary) 0xFF465C56.toInt() else Ui.TEAL)
+-        view.setOnClickListener { if (!busy) action() }
+-        column.addView(view)
+-        Ui.margin(view, 0, 6, 0, 6, this)
+-    }
+-
+-    private fun remember() {
+-        prefs.edit().putString(scope+"Server", cfg.serverBaseUrl).putString(scope+"Ticket", ticket)
+-            .putString(scope+"Code", code).apply()
+-    }
+-
+-    private fun reset() {
+-        plan = null
+-        ticket = ""
+-        code = ""
+-        state = ""
+-        error = ""
+-        pin.setText("")
+-        prompt.setText("")
+-        remember()
+-        render()
+-    }
+-
+-    private fun render() {
+-        handler.removeCallbacks(poll)
+-        column.removeAllViews()
+-        label(if (elder) "家人协助" else "请小安帮忙", 26f)
+-        label("可发送建议、清单或协助打开手机设置。具体修改由本人操作。", 16f)
+-        if (error.isNotEmpty()) label(error, 16f, 0xFF973B25.toInt())
+-        if (busy) {
+-            label("正在连接…")
+-            return
+-        }
+-        if (token.isBlank()) {
+-            label("请先在设置里填写服务地址和本端 Token。")
+-        } else if (ticket.isEmpty()) {
+-            if (elder) {
+-                label("请把协助码告诉信任的家人。每次都要经过您同意。")
+-                button("生成一次性协助码") { request("invite", JSONObject().put("protocol", "guide-v1")) }
+-            } else {
+-                column.addView(pin)
+-                column.addView(prompt)
+-                label("点预览会将这句话发给 Custom 模型，保存到家庭后端。请勿填写密码等隐私。", 14f)
+-                button("让 AI 预览操作") {
+-                    if (pin.length() != 8 || prompt.text.isBlank()) {
+-                        Toast.makeText(this, "请输入 8 位协助码和请求", Toast.LENGTH_SHORT).show()
+-                    } else request("preview", JSONObject().put("protocol", "guide-v1").put("code", pin.text.toString())
+-                        .put("text", prompt.text.toString()))
+-                }
+-            }
+-        } else if (error.isNotEmpty()) {
+-            button("重新查询") { request("status") }
+-            button("退出本次协助", true) { reset() }
+-        } else {
+-            plan?.let {
+-                label(it.optString("title"), 21f)
+-                label(it.optString("guide"), 18f)
+-            }
+-            when (state) {
+-                "WAIT", "THINKING", "READY" -> if (elder) {
+-                    label(code, 34f, Ui.TEAL)
+-                    label("协助码 5 分钟内有效。等待家人确认发送。")
+-                } else {
+-                    label("请核对内容，家人可以拒绝。")
+-                    button("确认发送") { request("send") }
+-                }
+-                "PENDING" -> if (elder) {
+-                    if (plan != null) button(if (plan?.optString("action") == "GUIDE") "知道了" else "同意并打开设置") { request("accept") }
+-                    button("不用了", true) { request("decline") }
+-                } else label("已发送，等待家人同意。两分钟内未回应会自动过期。")
+-                "APPLYING" -> label("正在核对结果…")
+-                "DONE" -> label("已确认收到建议", 22f)
+-                "OPENED" -> label("已请求打开设置，未代改选项")
+-                "DECLINED" -> label("家人已拒绝")
+-                "CANCELLED" -> label("本次协助已取消")
+-                "EXPIRED" -> label("本次协助已过期")
+-                "FAILED" -> label("未能打开，请手动操作")
+-                else -> label("结果待确认，请向家人核实")
+-            }
+-            if (state in listOf("WAIT", "THINKING", "READY", "PENDING", "APPLYING")) {
+-                if (state != "APPLYING" && !(elder && state == "PENDING"))
+-                    button("取消本次协助", true) { request("cancel") }
+-                if (active) handler.postDelayed(poll, 3000)
+-            } else {
+-                button("刷新结果", true) { request("status") }
+-                button("新的一次协助", true) { reset() }
+-            }
+-        }
+-        button("返回首页", true) { finish() }
+-    }
+-
+-    private fun report(result: String) {
+-        prefs.edit().putString("outbox", result).putString("outboxTicket", ticket).commit()
+-        request("result", JSONObject().put("ticket", ticket).put("result", result))
+-    }
+-
+-    private fun request(op: String, body: JSONObject = JSONObject().apply {
+-        if (ticket.isNotEmpty()) put("ticket", ticket)
+-    }) {
+-        if (busy || (!active && op != "result")) return
+-        handler.removeCallbacks(poll)
+-        val oldState = state
+-        val wasError = error.isNotBlank()
+-        val session = generation
+-        val start = SystemClock.elapsedRealtime()
+-        busy = true
+-        error = ""
+-        if (op != "status" && active) render()
+-        thread {
+-            var failure = ""
+-            val response = try {
+-                val request = Request.Builder().url(Net.baseUrl(cfg) + "/api/v1/assist/" + op)
+-                    .header("Authorization", "Bearer $token")
+-                    .post(body.toString().toRequestBody("application/json".toMediaType())).build()
+-                http.newCall(request).execute().use {
+-                    val json = JSONObject(it.body?.string().orEmpty())
+-                    if (!it.isSuccessful) {
+-                        failure = json.optString("error", "network")
+-                        null
+-                    } else json
+-                }
+-            } catch (_: Exception) { null }
+-            runOnUiThread {
+-                if (isDestroyed || isFinishing) return@runOnUiThread
+-                busy = false
+-                if (response == null) {
+-                    error = when (failure) {
+-                        "invalid_code", "expired" -> "协助码或会话无效，请重新配对。"
+-                        "unsupported" -> "请说明具体需求，涉及敏感操作的请求无法发送。"
+-                        "model_failed", "model_unconfigured" -> "模型暂不可用，未发送请求。"
+-                        "unauthorized", "forbidden" -> if (Config.demo) "测试连接已失效，请核对测试版和家庭后端。" else "请检查本端身份和 Token。"
+-                        "not_found" -> "当前服务没有协助接口，请连接新版家庭后端。"
+-                        "busy" -> "操作过于频繁，请稍后再试。"
+-                        "stale" -> "状态已变化，请重新查询。"
+-                        else -> "连接失败，请检查家庭后端。结果尚未确认。"
+-                    }
+-                } else {
+-                    state = response.getString("state")
+-                    plan = response.optJSONObject("plan")
+-                    if (response.has("ticket")) {
+-                        ticket = response.getString("ticket")
+-                        code = response.optString("code")
+-                        remember()
+-                    }
+-                    if (op == "result") prefs.edit().remove("outboxTicket").remove("outbox").apply()
+-                    if (op == "accept" && state == "APPLYING" && active) {
+-                        val unlocked = !getSystemService(KeyguardManager::class.java).isKeyguardLocked
+-                        val result = when {
+-                            session != generation || !unlocked || !hasWindowFocus() ||
+-                                SystemClock.elapsedRealtime() - start > 15000 -> "FAILED"
+-                            else -> performAction()
+-                        }
+-                        report(result)
+-                        return@runOnUiThread
+-                    }
+-                    if (elder && active && op == "status" && ticket == prefs.getString("outboxTicket", "")) {
+-                        report(prefs.getString("outbox", "FAILED")!!)
+-                        return@runOnUiThread
+-                    }
+-                }
+-                if (active && op == "status" && oldState == state && !wasError && error.isBlank() &&
+-                    state in listOf("WAIT", "THINKING", "READY", "PENDING", "APPLYING")) {
+-                    handler.postDelayed(poll, 3000)
+-                } else if (active) render()
+-            }
+-        }
+-    }
+-}
++package com.xiaoan.v2
++
++import android.app.Activity
++import android.app.KeyguardManager
++import android.os.Bundle
++import android.os.Handler
++import android.os.Looper
++import android.os.SystemClock
++import android.text.InputType
++import android.widget.*
++import okhttp3.MediaType.Companion.toMediaType
++import okhttp3.Request
++import okhttp3.RequestBody.Companion.toRequestBody
++import org.json.JSONObject
++import java.util.concurrent.TimeUnit
++import kotlin.concurrent.thread
++
++class AssistActivity : Activity() {
++    private val elder by lazy { intent.getBooleanExtra("elder", false) }
++    private val prefs by lazy { getSharedPreferences("assist", 0) }
++    private val cfg by lazy { if (elder) Config.loadElder(this) else Config.loadChild(this) }
++    private val token by lazy { if (elder) cfg.elderToken else cfg.familyToken }
++    private val scope by lazy { if (elder) "elder" else "family" }
++    private val http = Net.http.newBuilder().followRedirects(false).retryOnConnectionFailure(false)
++        .callTimeout(28, TimeUnit.SECONDS).readTimeout(25, TimeUnit.SECONDS).build()
++    private val handler = Handler(Looper.getMainLooper())
++    private val poll = Runnable { if (active && !busy) request("status") }
++    private var active = false
++    private var generation = 0
++    private var busy = false
++    private var ticket = ""
++    private var code = ""
++    private var state = ""
++    private var error = ""
++    private lateinit var column: LinearLayout
++    private lateinit var pin: EditText
++    private lateinit var prompt: EditText
++    private var plan: JSONObject? = null
++
++    private fun performAction(): String {
++        val intent = when (plan?.optString("action")) {
++            "GUIDE" -> return "DONE"
++            "WIFI" -> android.provider.Settings.ACTION_WIFI_SETTINGS
++            "BLUETOOTH" -> android.provider.Settings.ACTION_BLUETOOTH_SETTINGS
++            "SOUND" -> android.provider.Settings.ACTION_SOUND_SETTINGS
++            "DISPLAY" -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
++            "BATTERY" -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
++            "DATE" -> android.provider.Settings.ACTION_DATE_SETTINGS
++            else -> return "FAILED"
++        }
++        return try {
++            startActivity(android.content.Intent(intent))
++            "OPENED"
++        } catch (_: Exception) { "FAILED" }
++    }
++
++
++    override fun onCreate(savedInstanceState: Bundle?) {
++        super.onCreate(savedInstanceState)
++        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
++        Ui.lightBars(this,AnbanPanels.paper,AnbanPanels.paper)
++        val pad = Ui.dp(this, 22)
++        column = LinearLayout(this).apply {
++            orientation = LinearLayout.VERTICAL
++            setPadding(pad, pad, pad, pad * 2)
++        }
++        setContentView(ScrollView(this).apply {
++            setBackgroundColor(AnbanPanels.paper)
++            AnbanPanels.safe(this)
++            addView(column)
++        })
++        pin = EditText(this).apply {
++            hint = "家人手机上的 8 位协助码"
++            inputType = InputType.TYPE_CLASS_NUMBER
++            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
++        }
++        prompt = EditText(this).apply {
++            hint = "说说希望家人得到什么帮助"
++            filters = arrayOf(android.text.InputFilter.LengthFilter(200))
++        }
++        if (prefs.getString(scope+"Server", "") == cfg.serverBaseUrl) {
++            ticket = prefs.getString(scope+"Ticket", "").orEmpty()
++            code = prefs.getString(scope+"Code", "").orEmpty()
++        }
++    }
++
++    override fun onResume() {
++        super.onResume()
++        active = true
++        if (ticket.isNotEmpty() && !busy) request("status") else render()
++    }
++
++    override fun onPause() {
++        active = false
++        generation++
++        handler.removeCallbacks(poll)
++        super.onPause()
++    }
++
++    private fun label(value: String, size: Float = 17f, color: Int = Ui.INK) {
++        column.addView(Ui.text(this, value, size, color, bold = size >= 21f).apply {
++            setPadding(0, 12, 0, 24)
++        })
++    }
++
++    private fun button(title: String, secondary: Boolean = false, action: () -> Unit) {
++        val view = Ui.primaryButton(this, title, if (secondary) 0xFF465C56.toInt() else Ui.TEAL)
++        view.setOnClickListener { if (!busy) action() }
++        column.addView(view)
++        Ui.margin(view, 0, 6, 0, 6, this)
++    }
++
++    private fun remember() {
++        prefs.edit().putString(scope+"Server", cfg.serverBaseUrl).putString(scope+"Ticket", ticket)
++            .putString(scope+"Code", code).apply()
++    }
++
++    private fun reset() {
++        plan = null
++        ticket = ""
++        code = ""
++        state = ""
++        error = ""
++        pin.setText("")
++        prompt.setText("")
++        remember()
++        render()
++    }
++
++    private fun render() {
++        handler.removeCallbacks(poll)
++        column.removeAllViews()
++        label(if (elder) "家人协助" else "请小安帮忙", 26f)
++        label("可发送建议、清单或协助打开手机设置。具体修改由本人操作。", 16f)
++        if (error.isNotEmpty()) label(error, 16f, 0xFF973B25.toInt())
++        if (busy) {
++            label("正在连接…")
++            return
++        }
++        if (token.isBlank()) {
++            label("请先在设置里填写服务地址和本端 Token。")
++        } else if (ticket.isEmpty()) {
++            if (elder) {
++                label("请把协助码告诉信任的家人。每次都要经过您同意。")
++                button("生成一次性协助码") { request("invite", JSONObject().put("protocol", "guide-v1")) }
++            } else {
++                column.addView(pin)
++                column.addView(prompt)
++                label("点预览会将这句话发给 Custom 模型，保存到家庭后端。请勿填写密码等隐私。", 14f)
++                button("让 AI 预览操作") {
++                    if (pin.length() != 8 || prompt.text.isBlank()) {
++                        Toast.makeText(this, "请输入 8 位协助码和请求", Toast.LENGTH_SHORT).show()
++                    } else request("preview", JSONObject().put("protocol", "guide-v1").put("code", pin.text.toString())
++                        .put("text", prompt.text.toString()))
++                }
++            }
++        } else if (error.isNotEmpty()) {
++            button("重新查询") { request("status") }
++            button("退出本次协助", true) { reset() }
++        } else {
++            plan?.let {
++                label(it.optString("title"), 21f)
++                label(it.optString("guide"), 18f)
++            }
++            when (state) {
++                "WAIT", "THINKING", "READY" -> if (elder) {
++                    label(code, 34f, Ui.TEAL)
++                    label("协助码 5 分钟内有效。等待家人确认发送。")
++                } else {
++                    label("请核对内容，家人可以拒绝。")
++                    button("确认发送") { request("send") }
++                }
++                "PENDING" -> if (elder) {
++                    if (plan != null) button(if (plan?.optString("action") == "GUIDE") "知道了" else "同意并打开设置") { request("accept") }
++                    button("不用了", true) { request("decline") }
++                } else label("已发送，等待家人同意。两分钟内未回应会自动过期。")
++                "APPLYING" -> label("正在核对结果…")
++                "DONE" -> label("已确认收到建议", 22f)
++                "OPENED" -> label("已请求打开设置，未代改选项")
++                "DECLINED" -> label("家人已拒绝")
++                "CANCELLED" -> label("本次协助已取消")
++                "EXPIRED" -> label("本次协助已过期")
++                "FAILED" -> label("未能打开，请手动操作")
++                else -> label("结果待确认，请向家人核实")
++            }
++            if (state in listOf("WAIT", "THINKING", "READY", "PENDING", "APPLYING")) {
++                if (state != "APPLYING" && !(elder && state == "PENDING"))
++                    button("取消本次协助", true) { request("cancel") }
++                if (active) handler.postDelayed(poll, 3000)
++            } else {
++                button("刷新结果", true) { request("status") }
++                button("新的一次协助", true) { reset() }
++            }
++        }
++        button("返回首页", true) { finish() }
++    }
++
++    private fun report(result: String) {
++        prefs.edit().putString("outbox", result).putString("outboxTicket", ticket).commit()
++        request("result", JSONObject().put("ticket", ticket).put("result", result))
++    }
++
++    private fun request(op: String, body: JSONObject = JSONObject().apply {
++        if (ticket.isNotEmpty()) put("ticket", ticket)
++    }) {
++        if (busy || (!active && op != "result")) return
++        handler.removeCallbacks(poll)
++        val oldState = state
++        val wasError = error.isNotBlank()
++        val session = generation
++        val start = SystemClock.elapsedRealtime()
++        busy = true
++        error = ""
++        if (op != "status" && active) render()
++        thread {
++            var failure = ""
++            val response = try {
++                val request = Request.Builder().url(Net.baseUrl(cfg) + "/api/v1/assist/" + op)
++                    .header("Authorization", "Bearer $token")
++                    .post(body.toString().toRequestBody("application/json".toMediaType())).build()
++                http.newCall(request).execute().use {
++                    val json = JSONObject(it.body?.string().orEmpty())
++                    if (!it.isSuccessful) {
++                        failure = json.optString("error", "network")
++                        null
++                    } else json
++                }
++            } catch (_: Exception) { null }
++            runOnUiThread {
++                if (isDestroyed || isFinishing) return@runOnUiThread
++                busy = false
++                if (response == null) {
++                    error = when (failure) {
++                        "invalid_code", "expired" -> "协助码或会话无效，请重新配对。"
++                        "unsupported" -> "请说明具体需求，涉及敏感操作的请求无法发送。"
++                        "model_failed", "model_unconfigured" -> "模型暂不可用，未发送请求。"
++                        "unauthorized", "forbidden" -> if (Config.demo) "测试连接已失效，请核对测试版和家庭后端。" else "请检查本端身份和 Token。"
++                        "not_found" -> "当前服务没有协助接口，请连接新版家庭后端。"
++                        "busy" -> "操作过于频繁，请稍后再试。"
++                        "stale" -> "状态已变化，请重新查询。"
++                        else -> "连接失败，请检查家庭后端。结果尚未确认。"
++                    }
++                } else {
++                    state = response.getString("state")
++                    plan = response.optJSONObject("plan")
++                    if (response.has("ticket")) {
++                        ticket = response.getString("ticket")
++                        code = response.optString("code")
++                        remember()
++                    }
++                    if (op == "result") prefs.edit().remove("outboxTicket").remove("outbox").apply()
++                    if (op == "accept" && state == "APPLYING" && active) {
++                        val unlocked = !getSystemService(KeyguardManager::class.java).isKeyguardLocked
++                        val result = when {
++                            session != generation || !unlocked || !hasWindowFocus() ||
++                                SystemClock.elapsedRealtime() - start > 15000 -> "FAILED"
++                            else -> performAction()
++                        }
++                        report(result)
++                        return@runOnUiThread
++                    }
++                    if (elder && active && op == "status" && ticket == prefs.getString("outboxTicket", "")) {
++                        report(prefs.getString("outbox", "FAILED")!!)
++                        return@runOnUiThread
++                    }
++                }
++                if (active && op == "status" && oldState == state && !wasError && error.isBlank() &&
++                    state in listOf("WAIT", "THINKING", "READY", "PENDING", "APPLYING")) {
++                    handler.postDelayed(poll, 3000)
++                } else if (active) render()
++            }
++        }
++    }
++}

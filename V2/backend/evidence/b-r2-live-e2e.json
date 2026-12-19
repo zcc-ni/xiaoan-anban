@@ -1,0 +1,125 @@
+{
+  "suite": "B20 live app.js + real backend latency/recovery",
+  "version": "B-r2",
+  "startedAt": "2026-12-18T16:14:51.825Z",
+  "status": "PASS",
+  "classification": {
+    "appCode": "real V2/web/family/app.js in simulated DOM (live-dom.cjs)",
+    "network": "real HTTP fetch to real local Python backend",
+    "database": "real temp SQLite DB",
+    "timers": "real wall-clock timers, 2000ms serial polling",
+    "realBrowser": false,
+    "realAndroid": false,
+    "limitation": "AStudio built-in browser blocks automated input into password fields; this run does not replace real browser login or A-side real-phone checks."
+  },
+  "latencySamples": [
+    {
+      "name": "normal_1",
+      "eventId": "evt-live-n1",
+      "reminderId": "r-1",
+      "backendWriteMs": 10.13,
+      "responseToDomMs": 2006.67,
+      "requestToDomMs": 2016.89,
+      "targetMaxMs": 3000
+    },
+    {
+      "name": "normal_2",
+      "eventId": "evt-live-n2",
+      "reminderId": "r-2",
+      "backendWriteMs": 15.85,
+      "responseToDomMs": 2004.38,
+      "requestToDomMs": 2020.24,
+      "targetMaxMs": 3000
+    },
+    {
+      "name": "urgent_alert",
+      "eventId": "evt-live-u1",
+      "reminderId": "r-3",
+      "backendWriteMs": 16.88,
+      "responseToDomMs": 2013.98,
+      "requestToDomMs": 2030.87,
+      "targetMaxMs": 3000
+    }
+  ],
+  "assertions": [
+    {
+      "name": "backend_started_on_ephemeral_local_port",
+      "status": "PASS"
+    },
+    {
+      "name": "initial_load_empty_state_with_bearer_and_memory_token",
+      "status": "PASS"
+    },
+    {
+      "name": "write_to_page_visible_under_3000ms_for_three_events",
+      "status": "PASS"
+    },
+    {
+      "name": "two_repairs_and_urgent_coexist_with_urgent_pinned",
+      "status": "PASS"
+    },
+    {
+      "name": "page_follow_up_marks_only_target_and_refreshes",
+      "status": "PASS"
+    },
+    {
+      "name": "disconnect_preserves_last_good_list_and_marks_offline",
+      "status": "PASS"
+    },
+    {
+      "name": "restart_auto_reconnects_and_reconciles_without_duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "post_reconnect_resolve_create_and_duplicate_replay_reconcile_by_id",
+      "status": "PASS"
+    },
+    {
+      "name": "disconnect_button_stops_polling_and_clears_memory_token",
+      "status": "PASS"
+    }
+  ],
+  "followUp": {
+    "reminderId": "r-1",
+    "actionToDomMs": 29.95,
+    "pending": 2,
+    "followed": 1,
+    "status": "PASS"
+  },
+  "disconnect": {
+    "disconnectToOfflineDetectedMs": 2014.17,
+    "retainedPendingIds": [
+      "r-3",
+      "r-2"
+    ],
+    "retainedFollowedIds": [
+      "r-1"
+    ],
+    "retryButtonPresent": true,
+    "retryButtonDisabled": false
+  },
+  "recovery": {
+    "restartToReconnectedMs": 2012.24,
+    "retainedPendingIds": [
+      "r-3",
+      "r-2"
+    ],
+    "retainedFollowedIds": [
+      "r-1"
+    ],
+    "duplicates": false
+  },
+  "reconcile": {
+    "resolveToDomMs": 1987.5,
+    "createToDomMs": 1999.82,
+    "pendingIds": [
+      "r-3",
+      "r-4"
+    ],
+    "followedIds": [
+      "r-1"
+    ],
+    "duplicateReplayAddedCard": false
+  },
+  "durationSeconds": 19.496
+}

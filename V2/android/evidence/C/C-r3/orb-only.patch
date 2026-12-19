@@ -1,0 +1,162 @@
+--- a/V2/android/app/src/main/java/com/xiaoan/v2/VoiceOrb.kt
++++ b/V2/android/app/src/main/java/com/xiaoan/v2/VoiceOrb.kt
+@@ -4,84 +4,85 @@
+ import android.content.Context
+ import android.graphics.*
+ import android.view.View
+-import kotlin.math.sin
++import kotlin.math.*
++import kotlin.random.Random
+ 
+-/** 待机动效仅由时间驱动，不采集音频。 */
+-internal class VoiceOrb(context:Context):View(context) {
+-    private val ink=Paint(Paint.ANTI_ALIAS_FLAG)
+-    private val wave=Path()
+-    private val clip=Path().apply { addCircle(0f,0f,100f,Path.Direction.CW) }
+-    private val core=RadialGradient(-35f,-62f,174f,
+-        intArrayOf(0xFFD4F6C5.toInt(),0xFF68D5BA.toInt(),0xFF1EA790.toInt(),0xFF075C57.toInt()),
+-        floatArrayOf(0f,.39f,.71f,1f),Shader.TileMode.CLAMP)
+-    private val glow=RadialGradient(0f,4f,132f,0x8837B899.toInt(),0x0037B899,Shader.TileMode.CLAMP)
+-    private val light=LinearGradient(-75f,-85f,79f,79f,0xCCFFFFFF.toInt(),0x1198E9D7,Shader.TileMode.CLAMP)
+-    private val layers=intArrayOf(0x5574F1D2,0x59259F95,0x59026466,0x66105653)
+-    private val bars=floatArrayOf(10f,21f,36f,22f,30f,17f,9f)
+-    private var phase=0f
+-    private val motion=ValueAnimator.ofFloat(0f,6.2831855f).apply {
+-        duration=6400
+-        repeatCount=ValueAnimator.INFINITE
+-        interpolator=android.view.animation.LinearInterpolator()
+-        addUpdateListener { phase=it.animatedValue as Float; invalidate() }
++/** 本地生成云纹，动画只改变纹理坐标，不读取麦克风。 */
++internal class VoiceOrb(context: Context) : View(context) {
++    private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
++    private val circle = Path().apply { addCircle(0f,0f,1f,Path.Direction.CW) }
++    private val mesh = 32
++    private val points = FloatArray((mesh+1)*(mesh+1)*2)
++    private val cloud = makeCloud()
++    private var phase = 0f
++    private val motion = ValueAnimator.ofFloat(0f, 2f*PI.toFloat()).apply {
++        duration = 12400
++        repeatCount = ValueAnimator.INFINITE
++        interpolator = android.view.animation.LinearInterpolator()
++        addUpdateListener { phase = it.animatedValue as Float; invalidate() }
+     }
+-    override fun onAttachedToWindow(){super.onAttachedToWindow();animateIfVisible()}
+-    override fun onWindowVisibilityChanged(visibility:Int){super.onWindowVisibilityChanged(visibility);animateIfVisible()}
+-    override fun onDetachedFromWindow(){motion.cancel();super.onDetachedFromWindow()}
+-    private fun animateIfVisible(){
+-        if(!isAttachedToWindow || windowVisibility!=VISIBLE ||
+-            (android.os.Build.VERSION.SDK_INT>=26 && !ValueAnimator.areAnimatorsEnabled())) motion.cancel()
+-        else if(!motion.isStarted) motion.start()
++    override fun onVisibilityAggregated(isVisible: Boolean) {
++        super.onVisibilityAggregated(isVisible)
++        if (!isVisible || (android.os.Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled())) {
++            motion.cancel()
++        } else if (!motion.isStarted) motion.start()
+     }
+-    override fun onDraw(c:Canvas) {
+-        c.save()
+-        c.translate(width/2f,height/2f)
+-        val k=minOf(width,height)/272f
+-        c.scale(k,k)
+-        ink.style=Paint.Style.FILL
+-        ink.color=Color.WHITE
+-        ink.shader=glow
+-        c.drawCircle(0f,0f,134f,ink)
+-        ink.shader=null
+-        ink.style=Paint.Style.STROKE
+-        ink.strokeWidth=.9f
+-        ink.color=0x523EB096
+-        c.drawCircle(0f,0f,121f+sin(phase)*3,ink)
+-        ink.color=0x753BB69C
+-        c.drawCircle(0f,0f,110f+sin(phase)*2,ink)
+-        val scale=1f+.018f*sin(phase)
+-        c.scale(scale,scale)
+-        ink.color=Color.WHITE
+-        ink.style=Paint.Style.FILL
+-        ink.shader=core
+-        c.drawCircle(0f,0f,100f,ink)
+-        ink.shader=null
+-        c.save()
+-        c.clipPath(clip)
+-        for(i in layers.indices){
+-            wave.rewind()
+-            wave.moveTo(-110f,112f)
+-            for(x in -110..110 step 3) {
+-                val y=12f+i*13+sin(x*.023f+phase+i*1.3f)*21f+sin(x*.052f-phase)*5f
+-                wave.lineTo(x.toFloat(),y)
++    override fun onDetachedFromWindow() {
++        motion.cancel()
++        super.onDetachedFromWindow()
++    }
++
++    // Generate once per view. Four scales of smooth noise break up the edges of the mist.
++    private fun makeCloud(): Bitmap {
++        val rng = Random(51)
++        val field = FloatArray(128*128) { rng.nextFloat() - .5f }
++        fun ease(t: Float) = t*t*(3f-2f*t)
++        fun noise(x: Float,y: Float): Float {
++            val i = x.toInt()
++            val j = y.toInt()
++            val k = j*128+i
++            val a = ease(x-i)
++            val b = ease(y-j)
++            return (field[k]*(1-a)+field[k+1]*a)*(1-b) +
++                (field[k+128]*(1-a)+field[k+129]*a)*b
++        }
++        val colors = intArrayOf(0xffd3f8eb.toInt(),0xfffafffd.toInt(),0xfff5fffb.toInt(),
++            0xffb4f6dd.toInt(),0xff54dfa9.toInt(),0xff11be87.toInt(),0xff009868.toInt(),0xff00674f.toInt())
++        val side = 320
++        val pixels = IntArray(side*side)
++        for (j in 0 until side) for (i in 0 until side) {
++            val x = i*2.6f/side-1.3f
++            val y = j*2.6f/side-1.3f
++            val u = x+2f
++            val v = y+2f
++            val fog = noise(u*2.6f,v*2.6f)*.56f + noise(u*6,v*6)*.25f +
++                noise(u*14,v*14)*.10f + noise(u*32,v*32)*.036f
++            val level = y + .17f*sin(3.8f*x+.6f) + .13f*x + .18f*x*x + fog
++            val t = (3.3f+level*3.65f).coerceIn(0f,6.999f)
++            pixels[j*side+i] = androidx.core.graphics.ColorUtils.blendARGB(
++                colors[t.toInt()], colors[t.toInt()+1], t-t.toInt())
++        }
++        return Bitmap.createBitmap(pixels,side,side,Bitmap.Config.ARGB_8888)
++    }
++
++    override fun onDraw(canvas: Canvas) {
++        val radius = min(width,height)*.402f
++        if (radius <= 0f) return
++        canvas.save()
++        canvas.translate(width*.5f,height*.5f)
++        canvas.scale(radius,radius)
++        canvas.clipPath(circle)
++        var index = 0
++        for (row in 0..mesh) {
++            val y = row*2.6f/mesh-1.3f
++            val drift = .145f*sin(phase+y*2.4f)
++            for (col in 0..mesh) {
++                val x = col*2.6f/mesh-1.3f
++                points[index++] = x+drift+.051f*cos(phase*2+x*3-y*4)
++                points[index++] = y+.145f*sin(phase+x*2.3f)+.075f*cos(phase*2-x*4+y*2)
+             }
+-            wave.lineTo(110f,112f);wave.close()
+-            ink.color=layers[i];c.drawPath(wave,ink)
+         }
+-        c.restore()
+-        ink.style=Paint.Style.STROKE
+-        ink.strokeWidth=2f
+-        ink.color=Color.WHITE
+-        ink.shader=light
+-        c.drawCircle(0f,0f,99f,ink)
+-        ink.shader=null
+-        ink.strokeWidth=7.5f
+-        ink.strokeCap=Paint.Cap.ROUND
+-        for(i in bars.indices){
+-            val x=(i-3)*14f
+-            val h=bars[i]*(.94f+.14f*sin(2*phase+i))
+-            c.drawLine(x,-h,x,h,ink)
+-        }
+-        c.restore()
++        canvas.drawBitmapMesh(cloud,mesh,mesh,points,0,null,0,ink)
++        canvas.restore()
+     }
+ }

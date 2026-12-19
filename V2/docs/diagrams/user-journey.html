@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小安 V2 · 用户流程与状态图</title>
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --ink: #1c2a27;
+    --muted: #5c6a64;
+    --line: rgba(28, 42, 39, 0.13);
+    --teal: #0e6b5c;
+    --teal-deep: #0a4f44;
+    --teal-soft: #e4f1ed;
+    --amber: #9a5b0a;
+    --amber-soft: #fbf0dc;
+    --red: #b42318;
+    --red-soft: #fbe9e6;
+    --card: rgba(255, 253, 248, 0.9);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1680px;
+    background: #ece7dc;
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .poster {
+    width: 1680px;
+    min-height: 1080px;
+    padding: 46px 56px 44px;
+    background:
+      radial-gradient(760px 360px at 0% 0%, rgba(206, 233, 225, 0.82), rgba(206, 233, 225, 0) 68%),
+      radial-gradient(700px 340px at 100% 3%, rgba(247, 229, 194, 0.86), rgba(247, 229, 194, 0) 70%),
+      linear-gradient(180deg, #fbf9f4 0%, var(--paper) 100%);
+  }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .eyebrow { color: var(--teal); font-size: 13.5px; font-weight: 800; letter-spacing: 0.16em; }
+  h1 { margin: 7px 0 0; font-size: 36px; line-height: 1.2; letter-spacing: 0.01em; }
+  .sub { margin: 10px 0 0; color: #43524d; font-size: 15.5px; line-height: 1.6; }
+  .head-meta { flex: 0 0 auto; text-align: right; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .head-meta b { display: block; color: var(--ink); font-size: 13.5px; }
+  .flow-card {
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: rgba(255, 253, 248, 0.72);
+    box-shadow: 0 16px 40px rgba(28, 42, 39, 0.08);
+    overflow: hidden;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 126px repeat(8, minmax(0, 1fr));
+  }
+  .stage {
+    padding: 15px 15px 13px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(237, 233, 223, 0.55);
+    color: var(--teal-deep);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+  .stage span {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
+    border-radius: 7px;
+    background: var(--teal);
+    color: #fff;
+    font-size: 11.5px;
+    vertical-align: 1px;
+  }
+  .stage small { display: block; margin-top: 5px; color: var(--muted); font-size: 10.8px; font-weight: 500; letter-spacing: 0; }
+  .corner { padding: 16px 18px 13px; border-bottom: 1px solid var(--line); background: rgba(237, 233, 223, 0.55); }
+  .corner b { display: block; font-size: 13px; }
+  .corner span { display: block; margin-top: 3px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+  .lane-label {
+    padding: 20px 14px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: rgba(246, 243, 236, 0.7);
+  }
+  .lane-label:last-of-type { border-bottom: 0; }
+  .lane-label .icon { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 9px; border-radius: 10px; background: var(--teal-soft); color: var(--teal-deep); }
+  .lane-label.gpt .icon { background: #e8e6fb; color: #443c9b; }
+  .lane-label.back .icon { background: var(--amber-soft); color: var(--amber); }
+  .lane-label.child .icon { background: #f1e7d8; color: #8a4b06; }
+  .lane-label b { display: block; font-size: 13px; line-height: 1.35; }
+  .lane-label span { display: block; margin-top: 4px; color: var(--muted); font-size: 10.8px; line-height: 1.45; }
+  .cell {
+    min-width: 0;
+    min-height: 152px;
+    padding: 13px 11px;
+    border-right: 1px solid rgba(28, 42, 39, 0.075);
+    border-bottom: 1px solid var(--line);
+  }
+  .cell:nth-child(9n) { border-right: 0; }
+  .cell.empty { background: rgba(245, 241, 232, 0.55); }
+  .cell.empty::after { content: "·"; display: block; margin-top: 46px; text-align: center; color: #c4cbc7; font-size: 18px; }
+  .flow-card > .grid > .cell:last-child { border-bottom: 0; }
+  .bubble {
+    height: 100%;
+    padding: 10px 10px 9px;
+    border: 1px solid rgba(28, 42, 39, 0.1);
+    border-radius: 13px;
+    background: #fffdf9;
+    box-shadow: 0 5px 14px rgba(28, 42, 39, 0.045);
+    font-size: 11.2px;
+    line-height: 1.5;
+    color: #43514c;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .bubble .step {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    border-radius: 6px;
+    background: var(--teal-soft);
+    color: var(--teal-deep);
+    font-size: 10.3px;
+    font-weight: 900;
+  }
+  .bubble b { color: var(--ink); font-size: 11.8px; }
+  .bubble.gpt { border-color: rgba(68, 60, 155, 0.24); background: #fbfaff; }
+  .bubble.gpt .step { background: #e8e6fb; color: #443c9b; }
+  .bubble.back { border-color: rgba(154, 91, 10, 0.24); background: #fffbf4; }
+  .bubble.back .step { background: var(--amber-soft); color: var(--amber); }
+  .bubble.child { border-color: rgba(180, 35, 24, 0.16); background: #fffaf8; }
+  .bubble.child .step { background: var(--red-soft); color: var(--red); }
+  .bubble.urgent { border-color: rgba(180, 35, 24, 0.34); background: #fdf0ed; }
+  .bubble ul { margin: 6px 0 0; padding: 0 0 0 15px; }
+  .bubble li { margin: 2px 0; }
+  .mini-tag { display: inline-block; margin-top: 6px; padding: 2px 6px; border-radius: 6px; background: #f1ede5; color: #5d6b65; font-size: 10px; font-weight: 700; }
+  .mini-tag.teal { background: var(--teal-soft); color: var(--teal-deep); }
+  .mini-tag.red { background: var(--red-soft); color: var(--red); }
+  .mini-tag.amber { background: var(--amber-soft); color: var(--amber); }
+
+  .zones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+  .zone { padding: 15px 17px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 253, 248, 0.8); }
+  .zone h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 13px; font-weight: 800; }
+  .zone h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .zone.gpt h3::before { background: #5b52b6; }
+  .zone.back h3::before { background: var(--amber); }
+  .zone.child h3::before { background: var(--red); }
+  .zone p { margin: 0; color: #4b5954; font-size: 12px; line-height: 1.6; }
+  .strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 14px 17px; border-radius: 16px; background: linear-gradient(90deg, rgba(14, 107, 92, 0.1), rgba(255, 253, 248, 0.55)); border: 1px solid rgba(14, 107, 92, 0.16); }
+  .strip b { font-size: 12.5px; color: var(--teal-deep); margin-right: 4px; }
+  .strip span { padding: 4px 9px; border-radius: 8px; background: rgba(255, 253, 248, 0.86); color: #46534e; font-size: 11.7px; }
+  .strip span strong { color: var(--ink); font-weight: 700; }
+  .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; color: #6c7973; font-size: 11.5px; }
+  .foot strong { color: #3d4b45; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="head">
+    <div>
+      <div class="eyebrow">小安 V2 · USER JOURNEY &amp; STATE FLOW</div>
+      <h1>从“老人开口”到“子女收到”，再到“安静下来”</h1>
+      <p class="sub">老人端、GPT-6.3、局域网后端与子女端各司其职；完整对话留在老人手机，流动的只有必要摘要。</p>
+    </div>
+    <div class="head-meta"><b>用户流程与状态图 · 设计稿</b>版本 v0.1 · 2026-12-18<br>真实 Android 手机演示</div>
+  </div>
+
+  <div class="flow-card">
+    <div class="grid">
+      <!-- headers -->
+      <div class="corner"><b>参与方</b><span>角色 / 设备</span></div>
+      <div class="stage"><span>1</span>开启守护<small>手动开始，前台服务</small></div>
+      <div class="stage"><span>2</span>语音采集<small>VAD 自动切段</small></div>
+      <div class="stage"><span>3</span>GPT-6.3 理解<small>音频 → 转写 + 判断</small></div>
+      <div class="stage"><span>4</span>本机沉淀 · 上报<small>全文留本机，摘要出网</small></div>
+      <div class="stage"><span>5</span>后端幂等 · 广播<small>按时间轴处理事件</small></div>
+      <div class="stage"><span>6</span>子女收到提醒<small>摘要 + 系统通知</small></div>
+      <div class="stage"><span>7</span>已跟进<small>取消通知，保留提醒</small></div>
+      <div class="stage"><span>8</span>修好 / 撤销<small>关闭提醒，恢复安静</small></div>
+
+      <!-- lane: elder -->
+      <div class="lane-label">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 1 1-7 0v-4A3.5 3.5 0 0 1 12 3Z" stroke="currentColor" stroke-width="2"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <b>老人端手机</b><span>手动开启<br>大字、少操作</span>
+      </div>
+      <div class="cell"><div class="bubble"><span class="step">1</span><b>开始守护</b><br>前台服务 + 常驻通知；随时可暂停。</div></div>
+      <div class="cell"><div class="bubble"><span class="step">2</span><b>安静拾音</b><br>AudioRecord → 自适应 VAD → 临时 WAV（cache）。<br><span class="mini-tag">处理完即删</span></div></div>
+      <div class="cell"><div class="bubble"><span class="step">3</span><b>直连 GPT-6.3</b><br>OpenAI 兼容 chat/completions；input_audio（base64 WAV）；要求 JSON 输出。</div></div>
+      <div class="cell"><div class="bubble"><span class="step">4</span><b>本地留全文</b><br>SQLite：完整逐句文字 + 起止时间。<br>只上报：needReminder / topic / intent / priority / summary + segment。<br><span class="mini-tag teal">不上传音频 / 转写</span></div></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell"><div class="bubble"><span class="step">8</span><b>修好 / 拒绝</b><br>“灯修好了” → RESOLVED；<br>“这件事别告诉小杰” → DENY；<br>“摔倒了” → URGENT 优先。<br><span class="mini-tag red">安全求助最高优先</span></div></div>
+
+      <!-- lane: GPT -->
+      <div class="lane-label gpt">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" fill="currentColor" fill-opacity=".6"/></svg></div>
+        <b>GPT-6.3 云端</b><span>只看当前音频段<br>返回转写 + JSON</span>
+      </div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell"><div class="bubble gpt"><span class="step">3</span><b>理解并返回 JSON</b><br>transcript[{startMs,endMs,text}] + needReminder / topic / intent / priority / summary。<br><span class="mini-tag">隐私句转写但不进摘要</span></div></div>
+      <div class="cell"><div class="bubble gpt"><b>分析边界</b><br>不诊断、不替代急救；<br>安全求助优先于“别告诉”；非法枚举回落 OTHER/IGNORE。<br><span class="mini-tag">summary 给子女</span></div></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+
+      <!-- lane: backend -->
+      <div class="lane-label back">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="6" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="16" height="6" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/></svg></div>
+        <b>局域网后端</b><span>PC 监听 0.0.0.0<br>不做 ASR / GPT 代理</span>
+      </div>
+      <div class="cell"><div class="bubble back"><span class="step">0</span><b>准备</b><br>启动 <code>0.0.0.0:8000</code>；两台真机与电脑同一 Wi-Fi，App 填电脑局域网 IP。</div></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell"><div class="bubble back"><span class="step">5</span><b>校验 · 幂等 · 广播</b><br>校验 elder token / version；按 eventId 去重；创建 / 关闭提醒并存储；WS 广播 <code>inbox_changed</code>。</div></div>
+      <div class="cell"><div class="bubble back"><span class="step">6</span><b>I04 摘要列表</b><br>GET /api/v1/inbox（family token）；返回摘要、类别、优先级、状态、时间；不返回全文/音频。</div></div>
+      <div class="cell"><div class="bubble back"><span class="step">7</span><b>I05 已跟进</b><br>POST /inbox/{id}/follow-up；置 FOLLOWED_UP；提醒保留，通知取消。</div></div>
+      <div class="cell"><div class="bubble back"><span class="step">8</span><b>关闭 / 撤销</b><br>RESOLVED / DENY 关闭或撤销活动提醒；再次广播；不存在的提醒安全忽略。</div></div>
+
+      <!-- lane: child -->
+      <div class="lane-label child">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 15 18 15 18 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 19.5a2.6 2.6 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <b>子女端手机</b><span>接收提醒<br>只看摘要</span>
+      </div>
+      <div class="cell"><div class="bubble child"><span class="step">1</span><b>开始接收</b><br>前台服务 + 常驻通知；WS 连接（Bearer family token）；断线每 3 秒轮询 I04 兜底。</div></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell empty"></div>
+      <div class="cell"><div class="bubble child"><span class="step">6</span><b>收到提醒</b><br>WS 提示 → 拉 I04 做差异；普通 / 紧急双通知渠道；紧急渠道 HIGH + 震动；只展示摘要等字段。<br><span class="mini-tag red">URGENT → 高优先级</span></div></div>
+      <div class="cell"><div class="bubble child"><span class="step">7</span><b>点通知 → 列表</b><br>点“已跟进”调用 I05；本地通知取消，列表保留已跟进状态。</div></div>
+      <div class="cell"><div class="bubble child"><span class="step">8</span><b>安静下来</b><br>收到关闭 / 撤销 → 对应通知取消、列表刷新；空状态：“现在没有需要提醒的事”。</div></div>
+    </div>
+  </div>
+
+  <div class="zones">
+    <div class="zone">
+      <h3>老人手机本地</h3>
+      <p>完整逐句转写 + 时间轴；临时 WAV 仅在处理/重试期间存在。子女端永远看不到这里的内容。</p>
+    </div>
+    <div class="zone gpt">
+      <h3>云端 GPT-6.3</h3>
+      <p>接收当前音频段（base64 WAV）与提示词，返回转写和分析 JSON；不承担长期存储或推送。</p>
+    </div>
+    <div class="zone back">
+      <h3>局域网后端</h3>
+      <p>只收必要摘要、枚举与时间轴元数据；做 token 校验、eventId 幂等、提醒状态存储和 WS 广播。</p>
+    </div>
+    <div class="zone child">
+      <h3>子女端</h3>
+      <p>只展示摘要、类别、优先级、状态和时间；通过 I04 / I05 与后端同步，从不接收完整转写或音频。</p>
+    </div>
+  </div>
+
+  <div class="strip">
+    <b>状态机</b>
+    <span><strong>OPEN / ALERT</strong> → 新建或更新活动提醒</span>
+    <span><strong>FOLLOWED_UP</strong> → 已跟进，通知取消，提醒保留</span>
+    <span><strong>RESOLVED / DENY</strong> → 关闭 / 撤销，通知取消，列表刷新</span>
+    <span><strong>IGNORE</strong> → 不创建提醒</span>
+    <span><strong>DUPLICATE</strong> → 同一 eventId 不重复推送</span>
+  </div>
+
+  <div class="foot">
+    <div><strong>真实手机演示口径：</strong>两台 Android 实机 + 同一 Wi-Fi + 电脑后端；不使用雷电模拟器等模拟器。</div>
+    <div>小安 V2 · 用户流程与状态图 v0.1</div>
+  </div>
+</div>
+</body>
+</html>

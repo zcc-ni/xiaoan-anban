@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.NetTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:26:00" hostname="LAPTOP-UDIVLFPB" time="0.319">
+  <properties/>
+  <testcase name="reportDuplicateAndErrorCodesAreVisibleToCaller" classname="com.xiaoan.v2.NetTest" time="0.282"/>
+  <testcase name="healthNeedsNoAuthorizationAndInvalidBaseIsRejected" classname="com.xiaoan.v2.NetTest" time="0.004"/>
+  <testcase name="resolvedAndDenyIncludeTargetAndAllowNullReminderId" classname="com.xiaoan.v2.NetTest" time="0.012"/>
+  <testcase name="inboxParsesItemsAndUsesFamilyBearer" classname="com.xiaoan.v2.NetTest" time="0.006"/>
+  <testcase name="followUpUsesEmptyPostBodyAndReports404" classname="com.xiaoan.v2.NetTest" time="0.01"/>
+  <testcase name="reportOpenSendsOnlyAllowedFieldsAndParsesCreated" classname="com.xiaoan.v2.NetTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.ScreenPolicyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-19T11:55:52" hostname="LAPTOP-UDIVLFPB" time="0.017">
+  <properties/>
+  <testcase name="agentWithoutAccessibilityAsksToEnableItInsteadOfOperating" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.007"/>
+  <testcase name="sensitiveGoalsAreRefusedBeforeTouchingScreen" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="tapValidationRejectsSensitiveTargetsPasswordsAndStaleIds" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.002"/>
+  <testcase name="parsesWhitelistedActionFromPlainOrFencedJson" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="sensitiveScreenTextStopsAgent" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="paymentPagesMustHandOverToUser" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <testcase name="controlStateIsSingleFlightAndStopResets" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <testcase name="localOperateFallbackOnlyForPhoneOperationRequests" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.002"/>
+  <testcase name="openSettingsOnlyAllowsWhitelistedSettings" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.0"/>
+  <testcase name="setTextValidationRejectsPasswordAndSensitiveInput" classname="com.xiaoan.v2.ScreenPolicyTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

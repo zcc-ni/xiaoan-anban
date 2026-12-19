@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小安 · 主动服务｜V3 界面设计</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#19372f;background:#edf1ed;font:16px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1510px;margin:auto;padding:32px}header,.r,nav,.title{display:flex;align-items:center;justify-content:space-between;gap:10px}header{flex-wrap:wrap;margin-bottom:28px}h1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:1px}header p,.caption{font-size:14px;color:#496459}.tag{font-size:12px;letter-spacing:2px;color:#0e6b5c;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:24px;align-items:start}.label{font-size:14px;font-weight:bold;margin:0 0 12px 6px;letter-spacing:1px}
+.screen{padding:22px;background:linear-gradient(#fffdf8,#f5f8f6);border-radius:26px;box-shadow:0 8px 32px #183f3110;border:1px solid #dbe4dc}
+.elder{background:linear-gradient(#fffdf8,#f4efe5);font-size:18px}
+svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;vertical-align:middle;flex-shrink:0}
+.brand{display:flex;gap:8px;align-items:center;color:#0a4f44;font-size:18px;font-weight:bold}
+h2{font-size:27px;line-height:1.28;margin:20px 0 12px}h3{font-size:18px;margin:22px 0 10px}.elder h2{font-size:31px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(130deg,#084e44,#107767);color:white;border-radius:22px;padding:22px 18px}.hero b{display:block;font-size:23px}.hero small{font-size:15px;color:#d3f2e5}.hero svg{height:28px;width:28px}.hero .r{justify-content:center;gap:12px}.hero .notice{color:#164b3f;background:#e3f3e9}
+.notice{font-weight:normal;display:inline-block;border-radius:40px;color:#635c50;background:#f4f1ea;padding:4px 10px;font-size:13px;white-space:nowrap}
+.big{display:grid;place-items:center;gap:6px;padding:24px 10px}.big b{font-size:27px}.phone{display:grid;place-items:center;border-radius:50%;background:white;color:#076254;width:68px;height:68px;margin-bottom:4px;box-shadow:0 0 0 9px #ffffff14}
+.box{border-radius:17px;background:white;border:1px solid #e2e7e1;overflow:hidden}.item{padding:16px 13px;display:flex;gap:10px;align-items:center}.item+.item{border-top:1px solid #edf0ed}.item svg{color:#0e6b5c}.item .notice{margin-left:auto}.sub{font-size:14px;color:#50675e;line-height:1.6}.elder .sub{font-size:16px}
+nav{margin:20px -4px 0;padding-top:14px;border-top:1px solid #162b2415;font-size:15px;color:#516961;justify-content:space-around}nav b,.active{color:#0e6b5c}
+.zero{padding:20px 12px;text-align:center}.zero svg{display:block;width:38px;height:38px;margin:0 auto 8px;color:#548a79}.zero b{display:block;font-size:17px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;margin:10px 0}.filters span{border-radius:40px;padding:5px 13px;background:white;border:1px solid #dbe5df}.filters span:first-child{background:#0e6b5c;color:white}
+.light{font-size:13px;color:#166052;background:#e5f3ec;padding:9px 12px;border-radius:12px;margin:12px 0}
+.web{border-radius:16px;padding:0 0 22px}.top{padding:15px 20px;border-bottom:1px solid #e3eae4}.inside{padding:0 24px}.web .item{padding:14px}.web .hero{padding:15px 18px}
+details{background:#fffdf8;padding:16px 20px;border-radius:14px;margin-top:16px}summary{cursor:pointer;color:#125b4d;font-weight:bold}details p{padding-top:10px;max-width:100%}.caption{margin:12px 4px}a{color:#0e6b5c}
+@media(max-width:1180px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}@media(max-width:740px){main{padding:14px}.grid{display:block}section{margin-bottom:28px}.screen{padding:16px}.web{padding:0 0 14px}.inside{padding:0 12px}.elder .item{font-size:17px}.item{padding:13px 10px}.notice{font-size:12px}.hero .r{flex-wrap:wrap}.hero b{font-size:21px}.r{flex-wrap:wrap}}
+</style>
+<svg style="display:none"><defs>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M2 12h3l3-7 4 14 4-11 3 4h3"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q-1 2-5 1Q4 18 3 6Q3 4 4 3Z"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3ZM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="family" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q6 3 0 7m2 3q4 1 4 6"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M4 17q2-3 2-8a6 6 0 0 1 12 0q0 5 2 8ZM10 20q2 3 4 0"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+</defs></svg>
+<main><header><div><div class="tag">小安　/　V3.0　　界面评审稿</div><h1>主动服务</h1></div><p>未接入状态 · 仅供设计评审，不采音、不发送请求、不生成任务</p></header>
+<div class="grid">
+<section><div class="label">01　老人端 · Android</div><div class="screen elder">
+<div class="r"><div class="brand"><svg><use href="#mark"/></svg>小安</div><span class="sub">设置</span></div>
+<h2>今天想办什么？</h2>
+<div class="hero big"><div class="phone"><svg><use href="#phone"/></svg></div><b>打给小安</b><small>应用内 AI 语音助手</small><span class="notice">暂未开放</span></div>
+<h3>常用服务</h3><div class="box">
+<div class="item"><svg><use href="#bag"/></svg>帮我选东西<span class="notice">暂未开放</span></div>
+<div class="item"><svg><use href="#family"/></svg>谁能帮我<span class="notice">暂未开放</span></div>
+<div class="item"><svg><use href="#list"/></svg>最近办过的事<span class="notice">暂未开放</span></div></div>
+<div class="light">麦克风未开启</div><nav><b>办事</b><span>守护</span><span>记录</span><span>设置</span></nav></div>
+<p class="caption">独立的“办事”页。只有真实采集服务运行时，顶部才呈现醒目的“停止”操作。</p></section>
+<section><div class="label">02　子女端 · Android</div><div class="screen">
+<div class="r"><div class="brand"><svg><use href="#mark"/></svg>小安</div><span class="sub">接收设置</span></div>
+<h2>家里的事</h2>
+<div class="hero"><div class="r"><svg><use href="#family"/></svg><div><b>请小安帮忙</b><small>帮家人把管家里的字调大</small></div></div><div style="margin-top:12px;text-align:center"><span class="notice">暂未开放</span></div></div>
+<h3>需要我决定的事</h3><div class="box"><div class="item"><svg><use href="#bag"/></svg>帮家人看商品<span class="notice">暂未开放</span></div></div>
+<div class="r"><h3>家庭提醒</h3><span class="sub">只看摘要</span></div>
+<div class="filters"><span>全部</span><span>待跟进</span><span>已跟进</span></div>
+<div class="box zero"><svg><use href="#bell"/></svg><b>尚未开始接收</b><p class="sub">开始接收后可查看家庭提醒</p><p class="active" style="margin-top:10px"><b>开始接收</b></p></div>
+</div><p class="caption">提醒沿用已有接收服务。未获委托接口时，不把提醒放进待决定列表。</p></section>
+<section class="wide"><div class="label">03　子女端 · 本机 Web</div><div class="screen web">
+<div class="top r"><div class="brand"><svg><use href="#mark"/></svg>小安　·　家庭</div><span class="sub">刷新提醒　　断开连接</span></div>
+<div class="inside"><h2>家里的事</h2>
+<div class="box"><div class="item"><svg><use href="#family"/></svg><div><b>请小安帮忙</b><div class="sub">帮家人把管家里的字调大一档</div></div><span class="notice">暂未开放</span></div>
+<div class="item"><svg><use href="#bag"/></svg><div><b>需要我决定的事</b><div class="sub">帮家人看商品，给出建议</div></div><span class="notice">暂未开放</span></div></div>
+<div class="r"><h3>家庭提醒</h3><span class="sub">只看摘要</span></div>
+<div class="filters"><span>全部</span><span>待跟进</span><span>已跟进</span></div>
+<div class="box zero"><svg><use href="#bell"/></svg><b>暂无需要处理的事</b><p class="sub">收到的家庭提醒会显示在这里。</p></div>
+<p class="sub" style="margin-top:16px">已跟进只表示你处理过这条提醒。</p></div></div>
+<p class="caption">已登录且成功取回空列表的版式。离线时改为断线提示，保留上次列表，不显示空态。</p></section></div>
+<details open><summary>界面状态与操作边界</summary><p>“暂未开放”只占入口，不进入表单、申请权限或调用接口。已有授权范围内的提醒可展开查看摘要、标记已跟进。若有紧急待处理提醒，紧急提示条先于主动服务入口显示。</p></details>
+<details><summary>为什么不能直接用“守护”发起代办？</summary><p>旧服务可能自动上报提醒。主动服务需要单独的当次通话、任务与授权检查。当前无法验证这些条件，因此“打给小安”不会启动守护。</p></details>
+</main></html>

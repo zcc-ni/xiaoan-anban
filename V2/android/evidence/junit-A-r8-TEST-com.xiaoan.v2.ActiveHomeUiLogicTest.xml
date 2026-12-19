@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.ActiveHomeUiLogicTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T06:24:02" hostname="LAPTOP-UDIVLFPB" time="0.063">
+  <properties/>
+  <testcase name="stoppingAndFailureStatesKeepSemanticsAndRetry" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.05"/>
+  <testcase name="runningStateShowsActualSourceAndStop" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.0"/>
+  <testcase name="elderEntriesMatchDesignVocabularyAndAreAllUnavailable" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.004"/>
+  <testcase name="disabledDescriptionIsExplicitForScreenReaders" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.001"/>
+  <testcase name="inactiveStateShowsMicOffAndNoFakeCallControls" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.0"/>
+  <testcase name="childDelegateAndDecisionEntriesAreUnavailableAndUseV3Copy" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.0"/>
+  <testcase name="allEntryIdsAreUniqueAndNoticeAlwaysPresent" classname="com.xiaoan.v2.ActiveHomeUiLogicTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

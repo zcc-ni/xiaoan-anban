@@ -1,0 +1,45 @@
+# 本地密钥与配置（不入库）
+.env
+.env.*
+local.properties
+
+# 运行数据与私有会话
+conversations/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Node / 前端构建
+node_modules/
+.gradle/
+**/build/
+.idea/
+*.iml
+captures/
+
+# 本地工具与环境目录
+.tools/
+env/
+outputs/
+
+# 二进制产物与媒体（仅上传源码）
+*.apk
+*.apk.sha256
+*.aar
+*.jar
+*.mp4
+*.mp3
+*.zip
+*.png
+*.jpg
+*.jpeg
+audio-check/

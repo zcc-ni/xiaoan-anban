@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码审计报告</title>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#ffffff; --ink:#161b22; --muted:#667085; --line:#e6e9f0;
+  --brand:#2f6bff; --p0:#e5484d; --p1:#f76b15; --p2:#2f6bff; --p3:#8b95a1;
+  --ok:#12a150; --warn:#f76b15; --danger:#e5484d;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1180px;margin:0 auto;padding:28px 24px 56px}
+.hero{
+  position:relative;overflow:hidden;border-radius:18px;padding:30px 32px;color:#fff;
+  background:linear-gradient(135deg,#101828 0%,#1d2939 55%,#243b6b 100%);
+  box-shadow:0 18px 40px rgba(16,24,40,.18);
+}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
+.hero:before{width:320px;height:320px;right:-80px;top:-140px;background:radial-gradient(circle,#3b82f6 0%,transparent 65%)}
+.hero:after{width:260px;height:260px;left:38%;bottom:-170px;background:radial-gradient(circle,#7c3aed 0%,transparent 65%)}
+.hero-top{position:relative;display:flex;gap:28px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.hero-top>div:first-child{flex:1 1 420px;min-width:0}
+.verdict{flex:none;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 18px;backdrop-filter:blur(4px);margin-left:auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a7b4c9;margin-bottom:8px}
+.hero h1{margin:0 0 10px;font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:#c3cddf;font-size:12.5px}
+.meta b{color:#fff;font-weight:600}
+.summary{position:relative;margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);color:#dbe3f0;font-size:14px;max-width:900px}
+.verdict{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 18px;backdrop-filter:blur(4px)}
+.ring{width:86px;height:86px;flex:none}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .track{stroke:rgba(255,255,255,.14)}
+.ring text{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.verdict-text .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff}
+.verdict-text .hint{margin-top:6px;font-size:12px;color:#a7b4c9}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .n{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .t{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi:after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.kpi.p0:after{background:var(--p0)} .kpi.p1:after{background:var(--p1)}
+.kpi.p2:after{background:var(--p2)} .kpi.p3:after{background:var(--p3)}
+.kpi.total:after{background:#101828}
+.kpi.total .n{font-size:28px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:15px;font-weight:700}
+.card .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-head .count{color:var(--muted);font-size:12px}
+
+.donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:none}
+.donut circle{fill:none;stroke-width:18}
+.donut text{font-size:13px;fill:var(--muted);text-anchor:middle}
+.donut .big{font-size:24px;font-weight:700;fill:var(--ink)}
+.legend{display:flex;flex-direction:column;gap:8px;min-width:160px}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#344054}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.legend-row b{margin-left:auto;font-variant-numeric:tabular-nums}
+
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:92px 1fr 40px;gap:12px;align-items:center;font-size:13px}
+.bar-track{display:block;height:10px;border-radius:999px;background:#eef1f6;overflow:hidden}
+.bar-fill{display:block;height:100%;min-width:6px;border-radius:999px;background:linear-gradient(90deg,#7aa2ff,#2f6bff)}
+.bar-row .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;color:#475467;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;transition:.15s}
+.chip:hover{border-color:#c9d2e3}
+.chip[aria-pressed="true"]{background:#101828;border-color:#101828;color:#fff}
+.chip .c{opacity:.65;margin-left:4px}
+select,input[type="search"]{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;color:#344054;outline:none}
+select:focus,input:focus{border-color:#9db4ff;box-shadow:0 0 0 3px rgba(47,107,255,.12)}
+.toolbar .spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:12.5px;color:#344054;cursor:pointer}
+.btn:hover{background:#f7f9fc}
+
+.issues{display:flex;flex-direction:column;gap:10px}
+.issue{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.issue:hover{border-color:#d5dceb;box-shadow:0 6px 18px rgba(16,24,40,.05)}
+.issue-head{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;cursor:pointer;user-select:none}
+.sev{flex:none;width:40px;text-align:center;border-radius:8px;padding:3px 0;font-size:12px;font-weight:700;color:#fff}
+.sev.p0{background:var(--p0)} .sev.p1{background:var(--p1)} .sev.p2{background:var(--p2)} .sev.p3{background:var(--p3)}
+.issue-title{flex:1;min-width:0}
+.issue-title h3{margin:0;font-size:14.5px;font-weight:650;line-height:1.45}
+.loc{margin-top:4px;font:12px/1.5 Consolas,SFMono-Regular,Menlo,monospace;color:var(--muted);word-break:normal;overflow-wrap:anywhere}
+.issue-meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:320px}
+.tag{font-size:11px;color:#475467;background:#f2f4f8;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.chev{flex:none;color:#98a2b3;transition:transform .18s;margin-top:2px}
+.issue.open .chev{transform:rotate(90deg)}
+.issue-body{display:none;padding:0 16px 16px;border-top:1px dashed var(--line)}
+.issue.open .issue-body{display:block}
+.field{margin-top:14px}
+.field label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#98a2b3;margin-bottom:6px}
+.field p{margin:0;color:#344054;font-size:13.5px}
+.field pre{margin:0;background:#0f172a;color:#e6edf7;border-radius:10px;padding:14px 16px;overflow:auto;font:12.5px/1.7 Consolas,SFMono-Regular,Menlo,monospace}
+.field.advice p{border-left:3px solid var(--brand);padding-left:12px}
+.field.verify p{border-left:3px solid var(--ok);padding-left:12px}
+.empty{padding:36px;text-align:center;color:var(--muted);display:none}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #eef1f6;vertical-align:top}
+th{color:#667085;font-weight:600;font-size:12px;background:#fafbfd}
+tr:last-child td{border-bottom:none}
+.mono{font-family:Consolas,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475467;word-break:break-all}
+
+.list{margin:0;padding-left:18px;color:#344054;font-size:13px}
+.list li{margin:3px 0}
+.kv{display:flex;gap:10px;font-size:13px;color:#344054;margin:4px 0}
+.kv span:first-child{color:var(--muted);min-width:74px}
+.hintbox{background:#f7f9fc;border:1px dashed #d5dceb;border-radius:10px;padding:10px 12px;color:#475467;font-size:12.5px;margin-top:10px}
+
+.card h2{position:relative;padding-left:11px}
+.card h2:before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:linear-gradient(180deg,#2f6bff,#7c3aed)}
+
+.roadmap{margin-bottom:16px}
+.stack-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#eef1f6;margin:4px 0 20px}
+.stack-bar span{height:100%}
+.timeline{position:relative;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#dfe4ee,#eef1f6)}
+.stage{position:relative;margin-bottom:12px;background:#fafbfd;border:1px solid var(--line);border-left:3px solid var(--p2);border-radius:12px;padding:13px 16px}
+.stage:last-child{margin-bottom:0}
+.stage:before{content:"";position:absolute;left:-24px;top:18px;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--p2)}
+.stage.s0{border-left-color:var(--p0)} .stage.s0:before{border-color:var(--p0)}
+.stage.s1{border-left-color:var(--p2)} .stage.s1:before{border-color:var(--p2)}
+.stage.s2{border-left-color:var(--p3)} .stage.s2:before{border-color:var(--p3)}
+.stage-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.stage-head h3{margin:0;font-size:14px;font-weight:650}
+.stage-count{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.stage-desc{margin:5px 0 9px;color:var(--muted);font-size:12.5px}
+.stage-tags{display:flex;gap:6px;flex-wrap:wrap}
+.accept{margin-top:14px;padding:10px 12px;background:#f2f7ff;border:1px dashed #bcd3ff;border-radius:10px;color:#2b5bb5;font-size:12.5px}
+
+.cov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.cov-stat{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cov-num{display:block;font-size:21px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.cov-lbl{font-size:11.5px;color:var(--muted)}
+.cov-section{margin-top:16px}
+.cov-section h4{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#98a2b3;font-weight:600}
+.chips-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip-static{background:#eef4ff;color:#2b5bb5;border-radius:999px;padding:3px 10px;font-size:12px}
+.cov-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pill-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.pill-list li{font-size:12.5px;color:#344054;background:#f7f9fc;border:1px solid #eef1f6;border-radius:8px;padding:6px 10px;word-break:break-all}
+.pill-list.warn li{background:#fff8f3;border-color:#ffe2cc;color:#8a4b16}
+.mat-row{display:grid;grid-template-columns:86px 1fr 28px;gap:10px;align-items:center;font-size:12.5px;margin-bottom:7px}
+.mat-track{display:block;height:6px;background:#eef1f6;border-radius:999px;overflow:hidden}
+.mat-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7aa2ff,#2f6bff)}
+.mat-row .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.draft-banner{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fff7e8;border:1px solid #ffdca8;color:#8a4b16;font-size:13px}
+.draft-banner b{margin-right:6px}
+.tag.warn{background:#fff4e6;color:#8a4b16}
+
+.exec{margin:16px 0}
+.exec-grid{display:grid;grid-template-columns:1.15fr 1.5fr .9fr;gap:20px}
+.exec-block h4{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#98a2b3}
+.exec-big{font-size:19px;font-weight:700;line-height:1.45}
+.exec-sub{color:var(--muted);font-size:12.5px;margin-top:6px}
+.exec-list{margin:0;padding-left:18px;font-size:13px;color:#344054}
+.exec-list li{margin:4px 0}
+.exec-num{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.copy{margin-left:8px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 7px;font-size:11px;color:#475467;cursor:pointer;vertical-align:1px}
+.copy:hover{background:#f2f4f8}
+body.mgmt .field.evidence{display:none}
+body.mgmt .issue-meta .tag.conf{display:none}
+
+footer{margin-top:26px;color:#98a2b3;font-size:12px;text-align:center}
+footer span{margin:0 6px}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .hero-top{flex-direction:column}
+  .issue-meta{justify-content:flex-start;max-width:none}
+  .cov-grid{grid-template-columns:repeat(2,1fr)}
+  .cov-two{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .page{max-width:none;padding:0}
+  .toolbar,footer,#mgmtBtn{display:none}
+  .hero{box-shadow:none;border-radius:0}
+  .card,.issue{box-shadow:none;break-inside:avoid}
+  .issue-body{display:block!important}
+  .chev{display:none}
+  .exec{page-break-after:always}
+  body.mgmt .field.evidence{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">代码审计报告 · CODE REVIEW</div>
+        <h1 id="projectName">—</h1>
+        <div class="meta">
+          <span>审计时间 <b id="reviewedAt">—</b></span>
+          <span>方式 <b id="method">—</b></span>
+          <span>范围 <b id="scope">—</b></span>
+          <span id="commitMeta" style="display:none">代码版本 <b id="commitText"></b></span>
+        </div>
+      </div>
+      <div class="verdict">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="42"></circle>
+          <circle id="ringValue" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"></circle>
+          <text id="ringText" x="50" y="50">—</text>
+        </svg>
+        <div class="verdict-text">
+          <span class="pill" id="verdictPill">—</span>
+          <div class="hint">风险分 <span id="scoreText">—</span> / 100（越低越差）</div>
+        </div>
+      </div>
+    </div>
+    <p class="summary" id="summary"></p>
+  </header>
+
+  <div class="draft-banner" id="draftBanner" style="display:none">
+    <b>草稿报告</b>由规则扫描自动生成，未经人工复核；P0/P1 建议复核后再用于交付决策。
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card exec" id="execSummary">
+    <div class="section-head">
+      <div><h2>给管理者的摘要</h2><div class="sub">一页纸：结论、先做哪三件、要多少人天</div></div>
+      <button class="btn" id="mgmtBtn" type="button">切换管理视图</button>
+    </div>
+    <div class="exec-grid">
+      <div class="exec-block">
+        <h4>结论</h4>
+        <div class="exec-big" id="execVerdict">—</div>
+        <div class="exec-sub" id="execPlain"></div>
+        <div class="exec-sub" id="execCounts"></div>
+      </div>
+      <div class="exec-block">
+        <h4>优先处理</h4>
+        <ol class="exec-list" id="execTop"></ol>
+      </div>
+      <div class="exec-block">
+        <h4>预计工作量</h4>
+        <div class="exec-num" id="execDays">—</div>
+        <div class="exec-sub" id="execBatches"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="section-head"><div><h2>严重级别分布</h2><div class="sub">P0 阻断 · P1 严重 · P2 一般 · P3 建议</div></div></div>
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 120 120" id="donut" aria-hidden="true"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-head"><div><h2>问题类别</h2><div class="sub">按类别统计，可据此安排专项治理</div></div></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:16px">
+    <div class="section-head">
+      <div><h2>问题清单</h2><div class="sub" id="listSub">点击任意条目展开证据与整改建议</div></div>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="sevChips"></div>
+      <select id="catFilter" aria-label="按类别筛选"><option value="">全部类别</option></select>
+      <input type="search" id="search" placeholder="搜索标题、文件、影响…" aria-label="搜索">
+      <span class="spacer"></span>
+      <button class="btn" id="expandAll" type="button">全部展开</button>
+      <button class="btn" id="printBtn" type="button">打印 / 导出 PDF</button>
+    </div>
+    <div class="issues" id="issues"></div>
+    <div class="empty" id="empty">没有符合条件的问题</div>
+  </section>
+
+  <section class="card roadmap">
+    <div class="section-head">
+      <div><h2>整改路线</h2><div class="sub">按批次推进，先清阻断项；人天为粗估，按 S=0.5 / M=2 / L=5 折算</div></div>
+      <span class="count" id="roadmapMeta"></span>
+    </div>
+    <div class="stack-bar" id="stackBar"></div>
+    <div class="timeline" id="timeline"></div>
+    <div class="accept">验收口径：P0 全部关闭并复验通过；P1 关闭或给出书面延期理由；P2 有排期。</div>
+  </section>
+
+  <section class="card coverage">
+    <div class="section-head">
+      <div><h2>范围与覆盖</h2><div class="sub">审了什么、没审什么，同样要写清楚</div></div>
+    </div>
+    <div class="cov-grid" id="covStats"></div>
+    <div class="cov-section"><h4>技术栈</h4><div class="chips-row" id="covStack"></div></div>
+    <div class="cov-two">
+      <div class="cov-section"><h4>已审范围</h4><ul class="pill-list" id="covScope"></ul></div>
+      <div class="cov-section"><h4>未覆盖</h4><ul class="pill-list warn" id="covOut"></ul></div>
+    </div>
+    <div class="cov-section" id="covMaterials"></div>
+    <div class="cov-section" id="covBaseline"></div>
+  </section>
+
+  <footer>
+    <span id="footMeta">由 code-review skill 生成</span>
+    <span>·</span><span>静态审计，未运行程序</span>
+    <span>·</span><span>结论以报告正文为准</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {"project": "安伴 V1", "reviewedAt": "2026-12-18", "method": "工程规则初筛、API 契约复核、离线单测、jsdom 与 ASGI 模拟", "scope": ["server", "web/elder", "web/family", "tests", "docs/API.md"], "outOfScope": ["安全专项、网络与配置规则、第三方依赖", "真实模型、真实浏览器及完整端到端联调"], "summary": "本机演示前优先修复两端请求异常处理，再明确版本冲突与提取失败的返回顺序。两套工程规则各有 31 条候选，未重复计数。复现结果见各条触发条件。", "verdict": "有条件交付（整改 P1 后交付）", "score": 90, "severity": {"P0": 0, "P1": 2, "P2": 1, "P3": 0}, "categories": {"reliability": 1, "correctness": 2}, "modules": {"子女端": 1, "老人端": 1, "事件服务": 1}, "issues": [{"id": "V1-001", "severity": "P1", "title": "子女端请求挂起后停止刷新，旧提醒仍显示在线", "location": "web/family/family.js:72", "evidence": "const response = await fetch(API_BASE + path, options);", "trigger": "首次拉取成功，第二次请求一直未完成。jsdom 手动触发 10 次轮询，仅发起 2 次收件箱请求（含首次）。", "impact": "子女端仍显示在线和旧卡片，期间老人撤回的提醒无法及时消失。322 行跳过新请求，364 行需等待旧请求结束才释放。", "advice": "在 requestJson 使用 AbortController 和 setTimeout(() => controller.abort(), 6000)，传入 signal，读取响应体后在 finally 清理计时器。超时走现有离线处理。", "verify": "模拟第二次请求挂起，超时后旧卡片消失并显示离线，恢复响应后下一轮显示最新空箱。", "category": "reliability", "module": "子女端", "domain": "F", "confidence": "high", "verification": "code", "effort": "S", "status": "open"}, {"id": "V1-002", "severity": "P1", "title": "停止分享后迟到的网络错误锁住老人端全部样例", "location": "web/elder/app.js:1043", "evidence": "state.retry = { payload: payload, text: payload.text };", "trigger": "保持分析开启，提交样例后停止分享，设置升到 v2 后 v1 请求断开。jsdom 刷新设置后样例、重试按钮仍均禁用。", "impact": "界面提示重新点击样例，但 556 和 967 行阻止新提交，566 行又禁止旧事件重试。用户需重载页面或再次改变设置。", "advice": "1043、1132 行共用失败处理。仅当 state.settings?.analysisEnabled && state.settings.version === payload.version 时保留重试，否则清空并提示旧事件已失效。", "verify": "分别模拟断网、异常响应晚于停止分享成功，确认旧重试消失，新样例可提交。版本不变时仍复用原 ID。", "category": "correctness", "module": "老人端", "domain": "F", "confidence": "high", "verification": "code", "effort": "S", "status": "open"}, {"id": "V1-003", "severity": "P2", "title": "授权已变更时提取异常仍返回 503", "location": "server/core/service.py:224", "evidence": "except Exception:\n    _mark_event_failed(hh, event_id)", "trigger": "模拟提取期间停止分享，随后提取抛错。ASGI 实测为 503 EXTRACT_UNAVAILABLE，收件箱为空。", "impact": "docs/API.md I03 规定版本变更一律 409，同时规定提取失败返回 503。当前老人端走服务异常提示，跳过 409 对应的设置刷新，其他窗口修改设置时可能显示旧开关。", "advice": "建议明确版本冲突优先。在失败事务内检查事件与设置，if stale: raise ApiError(409, 'STALE_VERSION', '请刷新设置')，版本未变才标记失败并返回 503。", "verify": "在 T05 增加撤回后提取抛错的分支，断言 409、空箱、事件仍为 DISCARDED。单独提取失败仍为 503。", "category": "correctness", "module": "事件服务", "domain": "E", "confidence": "high", "verification": "code", "effort": "S", "status": "open"}], "batches": [{"name": "第一批", "scope": "P0 + P1", "count": 2, "rule": "交付前必须清零；P0 一条一验，P1 可合并同模块一起改"}, {"name": "第二批", "scope": "P2", "count": 1, "rule": "按模块排期，优先高频路径与数据相关项"}, {"name": "第三批", "scope": "P3", "count": 0, "rule": "随手改，不单独排期"}], "commit": "", "projectVersion": "", "external": false, "draft": false, "meta": {"skillVersion": "1.11.0", "rules": 155, "generatedAt": "2026-12-18 22:23"}, "inventory": {"files": 22, "lines": 5292, "stack": [], "materials": {"total": 9, "images": 0, "groups": {"需求": {"count": 1, "samples": ["requirements.txt"]}, "字段与数据": {"count": 0, "samples": []}, "流程": {"count": 0, "samples": []}, "接口": {"count": 1, "samples": ["docs/API.md"]}, "设计": {"count": 0, "samples": []}, "手册": {"count": 4, "samples": ["README.md", "server/extract/README.md", "tests/extract/README.md", "web/elder/README.md"]}, "测试": {"count": 0, "samples": []}, "部署": {"count": 0, "samples": []}, "其他": {"count": 3, "samples": ["DEMO.md", "docs/A_BACKEND.md", "docs/TASKS.md"]}}, "missing": ["部署"]}, "profile": {"path": "C:\\Users\\13127\\.codebuddy\\code-review\\profile.json", "loaded": false, "suppressed": 0, "ignoreGlobs": 0}}, "baseline": {"count": 0, "items": []}};
+
+const SEV = ['P0','P1','P2','P3'];
+const SEV_LABEL = {P0:'阻断',P1:'严重',P2:'一般',P3:'建议'};
+const SEV_COLOR = {P0:'#e5484d',P1:'#f76b15',P2:'#2f6bff',P3:'#8b95a1'};
+const CAT_LABEL = {security:'安全',correctness:'正确性',reliability:'可靠性',performance:'性能',maintainability:'可维护性',config:'配置与部署',middleware:'中间件',network:'网络',concurrency:'并发',delivery:'交付与文档'};
+const CONF_LABEL = {high:'高',medium:'中',low:'低'};
+const EFFORT_LABEL = {S:'S（半天内）',M:'M（1~3 天）',L:'L（3 天以上）'};
+
+const esc = (value) => String(value == null ? '' : value)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+const issues = (DATA.issues || []).map((item, index) => ({...item, _idx: index}));
+const severityCount = DATA.severity || {};
+const categoryCount = DATA.categories || {};
+const total = issues.length;
+
+function verdictLevel(){
+  const text = String(DATA.verdict || '');
+  if (text.indexOf('不可交付') === 0) return 'danger';
+  if (text.indexOf('有条件') === 0) return 'warn';
+  return 'ok';
+}
+
+function renderHero(){
+  document.getElementById('projectName').textContent = DATA.project || '项目';
+  document.getElementById('reviewedAt').textContent = DATA.reviewedAt || '—';
+  document.getElementById('method').textContent = DATA.method || '静态阅读';
+  document.getElementById('scope').textContent = (DATA.scope || []).join('、') || '未声明';
+  document.getElementById('summary').textContent = DATA.summary || '';
+  document.getElementById('scoreText').textContent = DATA.score;
+  document.getElementById('ringText').textContent = DATA.score;
+  const level = verdictLevel();
+  const pill = document.getElementById('verdictPill');
+  pill.textContent = DATA.verdict || '—';
+  pill.style.background = level === 'danger' ? 'var(--danger)' : (level === 'warn' ? 'var(--warn)' : 'var(--ok)');
+  const ring = document.getElementById('ringValue');
+  const circumference = 2 * Math.PI * 42;
+  ring.style.stroke = level === 'danger' ? '#ff7b7b' : (level === 'warn' ? '#ffb066' : '#5ee0a0');
+  ring.style.strokeDasharray = circumference;
+  ring.style.strokeDashoffset = circumference * (1 - Math.max(0, Math.min(100, Number(DATA.score) || 0)) / 100);
+  if (DATA.draft) document.getElementById('draftBanner').style.display = '';
+  if (DATA.commit || DATA.projectVersion) {
+    document.getElementById('commitMeta').style.display = '';
+    document.getElementById('commitText').textContent = [DATA.projectVersion, DATA.commit].filter(Boolean).join(' / ');
+  }
+  document.title = (DATA.project || '项目') + ' 代码审计报告';
+}
+
+function renderExec(){
+  document.getElementById('execVerdict').textContent = DATA.verdict || '—';
+  const counts = SEV.filter(sev => severityCount[sev]).map(sev => sev + ' ' + severityCount[sev]).join('　');
+  document.getElementById('execCounts').textContent = counts || '未发现问题';
+  const p0 = severityCount.P0 || 0;
+  const p1 = severityCount.P1 || 0;
+  const p2 = severityCount.P2 || 0;
+  let plain = '未发现影响正常使用的问题。';
+  if (p0) plain = '有 ' + p0 + ' 个问题会在正常使用中造成数据错误、数据丢失或服务不可用，交付前必须修。';
+  else if (p1) plain = '有 ' + p1 + ' 个问题在特定操作下会出错，建议整改后再交付。';
+  else if (p2) plain = '有 ' + p2 + ' 个问题影响局部功能，可排期整改。';
+  document.getElementById('execPlain').textContent = plain;
+  const top = issues.filter(item => item.severity === 'P0' || item.severity === 'P1').slice(0, 3);
+  const shortLoc = location => {
+    const parts = String(location || '').split(':');
+    const file = parts[0].split('/').slice(-1)[0];
+    return file + (parts[1] ? ':' + parts[1] : '');
+  };
+  document.getElementById('execTop').innerHTML = top.length
+    ? top.map(item => `<li><b>${item.severity}</b> ${esc(item.title)}<span class="loc">　${esc(shortLoc(item.location))}</span></li>`).join('')
+    : '<li>没有阻断或严重问题</li>';
+  const days = issues.reduce((sum, item) => sum + (EFFORT_DAYS[item.effort] || 2), 0);
+  document.getElementById('execDays').textContent = (Math.round(days * 10) / 10) + ' 人天';
+  const batches = DATA.batches || [];
+  document.getElementById('execBatches').textContent = batches.map(batch => batch.name + ' ' + batch.count + ' 条').join('　');
+}
+
+function bindControls(){
+  document.getElementById('mgmtBtn').onclick = event => {
+    const on = document.body.classList.toggle('mgmt');
+    event.target.textContent = on ? '切换技术视图' : '切换管理视图';
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest ? event.target.closest('.copy') : null;
+    if (!button) return;
+    const text = button.getAttribute('data-copy') || '';
+    const done = () => {
+      button.textContent = '已复制';
+      setTimeout(() => { button.textContent = '复制'; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+      done();
+    }
+  });
+  const meta = DATA.meta || {};
+  document.getElementById('footMeta').textContent = '由 code-review skill v' + (meta.skillVersion || '?')
+    + ' 生成 · ' + (meta.rules || 0) + ' 条规则 · ' + (meta.generatedAt || '');
+}
+
+function renderKpis(){
+  const box = document.getElementById('kpis');
+  const rows = SEV.map(sev => `
+    <div class="kpi ${sev.toLowerCase()}">
+      <div class="n" style="color:${SEV_COLOR[sev]}">${severityCount[sev] || 0}</div>
+      <div class="t">${sev} ${SEV_LABEL[sev]}</div>
+    </div>`).join('');
+  box.innerHTML = rows + `
+    <div class="kpi total">
+      <div class="n">${total}</div>
+      <div class="t">问题合计</div>
+    </div>`;
+}
+
+function renderDonut(){
+  const svg = document.getElementById('donut');
+  const radius = 42, circumference = 2 * Math.PI * radius;
+  const sum = SEV.reduce((acc, sev) => acc + (severityCount[sev] || 0), 0);
+  let offset = 0;
+  let parts = `<circle cx="60" cy="60" r="${radius}" stroke="#eef1f6"></circle>`;
+  SEV.forEach(sev => {
+    const count = severityCount[sev] || 0;
+    if (!count || !sum) return;
+    const length = circumference * count / sum;
+    parts += `<circle cx="60" cy="60" r="${radius}" stroke="${SEV_COLOR[sev]}" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"></circle>`;
+    offset += length;
+  });
+  parts += `<text x="60" y="56" class="big">${sum}</text><text x="60" y="74">条问题</text>`;
+  svg.innerHTML = parts;
+  document.getElementById('legend').innerHTML = SEV.map(sev => `
+    <div class="legend-row"><span class="dot" style="background:${SEV_COLOR[sev]}"></span>${sev} ${SEV_LABEL[sev]}<b>${severityCount[sev] || 0}</b></div>
+  `).join('');
+}
+
+function renderBars(){
+  const entries = Object.entries(categoryCount).sort((a,b) => b[1] - a[1]);
+  const max = entries.length ? entries[0][1] : 0;
+  document.getElementById('bars').innerHTML = entries.length ? entries.map(([key, value]) => `
+    <div class="bar-row">
+      <span>${esc(CAT_LABEL[key] || key)}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${max ? Math.round(value / max * 100) : 0}%"></span></span>
+      <span class="v">${value}</span>
+    </div>`).join('') : '<div class="sub">暂无数据</div>';
+}
+
+function issueHtml(item){
+  const sev = item.severity || 'P2';
+  const tags = [];
+  if (item.status === 'draft') tags.push('<span class="tag warn">未复核</span>');
+  if (item.category) tags.push(`<span class="tag">${esc(CAT_LABEL[item.category] || item.category)}</span>`);
+  if (item.module) tags.push(`<span class="tag">${esc(item.module)}</span>`);
+  if (item.effort) tags.push(`<span class="tag">工作量 ${esc(EFFORT_LABEL[item.effort] || item.effort)}</span>`);
+  if (item.confidence) tags.push(`<span class="tag">置信度 ${esc(CONF_LABEL[item.confidence] || item.confidence)}</span>`);
+  if (item.status && item.status !== 'open') tags.push(`<span class="tag">${esc(item.status)}</span>`);
+  const field = (label, value, cls) => value ? `<div class="field ${cls || ''}"><label>${label}</label><p>${esc(value)}</p></div>` : '';
+  const evidence = item.evidence ? `<div class="field evidence"><label>证据<button class="copy" type="button" data-copy="${esc(item.evidence)}">复制</button></label><pre><code>${esc(item.evidence)}</code></pre></div>` : '';
+  return `
+  <article class="issue" data-sev="${esc(sev)}" data-cat="${esc(item.category || '')}" data-idx="${item._idx}">
+    <div class="issue-head">
+      <span class="sev ${sev.toLowerCase()}">${sev}</span>
+      <div class="issue-title">
+        <h3>${esc(item.title)}</h3>
+        <div class="loc">${esc(item.location || '')}</div>
+      </div>
+      <div class="issue-meta">${tags.join('')}</div>
+      <span class="chev">›</span>
+    </div>
+    <div class="issue-body">
+      ${evidence}
+      ${field('什么情况下会发生', item.trigger)}
+      ${field('会发生什么', item.impact)}
+      ${field('怎么改', item.advice, 'advice')}
+      ${field('怎么确认改好了', item.verify, 'verify')}
+    </div>
+  </article>`;
+}
+
+let currentSev = 'all';
+let currentCat = '';
+let currentKeyword = '';
+
+function applyFilter(){
+  let visible = 0;
+  document.querySelectorAll('.issue').forEach(card => {
+    const sevOk = currentSev === 'all' || card.dataset.sev === currentSev;
+    const catOk = !currentCat || card.dataset.cat === currentCat;
+    const text = (card.textContent || '').toLowerCase();
+    const keywordOk = !currentKeyword || text.indexOf(currentKeyword) !== -1;
+    const show = sevOk && catOk && keywordOk;
+    card.style.display = show ? '' : 'none';
+    if (show) visible += 1;
+  });
+  document.getElementById('empty').style.display = visible ? 'none' : 'block';
+  document.getElementById('count').textContent = '显示 ' + visible + ' / ' + total + ' 条';
+}
+
+function renderFilters(){
+  const chips = [['all','全部'], ...SEV.map(sev => [sev, sev + ' ' + SEV_LABEL[sev]])];
+  document.getElementById('sevChips').innerHTML = chips.map(([key, label]) => {
+    const count = key === 'all' ? total : (severityCount[key] || 0);
+    return `<button class="chip" type="button" data-sev="${key}" aria-pressed="${key === 'all'}">${label}<span class="c">${count}</span></button>`;
+  }).join('');
+  document.querySelectorAll('#sevChips .chip').forEach(button => {
+    button.onclick = () => {
+      currentSev = button.dataset.sev;
+      document.querySelectorAll('#sevChips .chip').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      applyFilter();
+    };
+  });
+  const select = document.getElementById('catFilter');
+  Object.keys(categoryCount).forEach(key => {
+    const option = document.createElement('option');
+    option.value = key;
+    option.textContent = (CAT_LABEL[key] || key) + '（' + categoryCount[key] + '）';
+    select.appendChild(option);
+  });
+  select.onchange = () => { currentCat = select.value; applyFilter(); };
+  document.getElementById('search').oninput = event => {
+    currentKeyword = event.target.value.trim().toLowerCase();
+    applyFilter();
+  };
+}
+
+function bindIssues(){
+  document.getElementById('issues').innerHTML = issues.map(issueHtml).join('');
+  document.querySelectorAll('.issue-head').forEach(head => {
+    head.onclick = () => head.parentElement.classList.toggle('open');
+  });
+  document.getElementById('expandAll').onclick = event => {
+    const cards = Array.from(document.querySelectorAll('.issue'));
+    const shouldOpen = cards.some(card => !card.classList.contains('open'));
+    cards.forEach(card => card.classList.toggle('open', shouldOpen));
+    event.target.textContent = shouldOpen ? '全部收起' : '全部展开';
+  };
+  document.getElementById('printBtn').onclick = () => window.print();
+}
+
+const EFFORT_DAYS = {S:0.5, M:2, L:5};
+const BATCH_TITLE = ['第一批 · 阻断与严重', '第二批 · 一般问题', '第三批 · 改进建议'];
+
+function batchIndex(severity){
+  if (severity === 'P0' || severity === 'P1') return 0;
+  if (severity === 'P2') return 1;
+  return 2;
+}
+
+function renderRoadmap(){
+  const batches = DATA.batches || [];
+  const counts = [0, 0, 0];
+  const days = [0, 0, 0];
+  issues.forEach(item => {
+    const index = batchIndex(item.severity);
+    counts[index] += 1;
+    days[index] += (EFFORT_DAYS[item.effort] || 2);
+  });
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  const colors = ['#e5484d', '#2f6bff', '#8b95a1'];
+  document.getElementById('stackBar').innerHTML = counts.map((count, index) =>
+    count ? `<span style="width:${count / total * 100}%;background:${colors[index]}"></span>` : ''
+  ).join('');
+  const totalDays = Math.round(days.reduce((a, b) => a + b, 0) * 10) / 10;
+  document.getElementById('roadmapMeta').textContent = '共 ' + issues.length + ' 项 · 约 ' + totalDays + ' 人天';
+  document.getElementById('timeline').innerHTML = batches.map((batch, index) => {
+    const count = counts[index] || 0;
+    const day = Math.round(days[index] * 10) / 10;
+    return `
+    <div class="stage s${index}">
+      <div class="stage-head">
+        <h3>${esc(BATCH_TITLE[index] || batch.name)}</h3>
+        <span class="stage-count" style="color:${colors[index]}">${count} 条</span>
+      </div>
+      <p class="stage-desc">${esc(batch.rule)}</p>
+      <div class="stage-tags">
+        <span class="tag">范围 ${esc(batch.scope)}</span>
+        ${day ? `<span class="tag">约 ${day} 人天</span>` : ''}
+        ${count ? `<span class="tag">${count} 项待处理</span>` : '<span class="tag">暂无</span>'}
+      </div>
+    </div>`;
+  }).join('') || '<div class="sub">暂无整改项</div>';
+}
+
+function renderCoverage(){
+  const inventory = DATA.inventory || {};
+  const materials = inventory.materials || {};
+  const profile = inventory.profile || {};
+  const stat = (num, label) => `<div class="cov-stat"><span class="cov-num">${num}</span><span class="cov-lbl">${label}</span></div>`;
+  document.getElementById('covStats').innerHTML =
+    stat(inventory.files || '—', '代码文件') +
+    stat(inventory.lines ? Number(inventory.lines).toLocaleString() : '—', '有效行') +
+    stat(materials.total || '—', '项目资料') +
+    stat(profile.loaded ? (profile.suppressed || 0) : '—', '校准抑制');
+
+  document.getElementById('covStack').innerHTML = (inventory.stack || []).length
+    ? inventory.stack.map(item => `<span class="chip-static">${esc(item)}</span>`).join('')
+    : '<span class="sub">未识别</span>';
+
+  document.getElementById('covScope').innerHTML = (DATA.scope || []).length
+    ? DATA.scope.map(item => `<li>${esc(item)}</li>`).join('')
+    : '<li>未声明</li>';
+  document.getElementById('covOut').innerHTML = (DATA.outOfScope || []).length
+    ? DATA.outOfScope.map(item => `<li>${esc(item)}</li>`).join('')
+    : '<li>未声明</li>';
+
+  renderBaseline();
+
+  const box = document.getElementById('covMaterials');
+  const groups = Object.entries(materials.groups || {}).filter(([, value]) => value.count);
+  if (!materials.total || !groups.length) {
+    box.innerHTML = '';
+    return;
+  }
+  const max = Math.max(...groups.map(([, value]) => value.count), 1);
+  const rows = groups.map(([key, value]) => `
+    <div class="mat-row">
+      <span>${esc(key)}</span>
+      <span class="mat-track"><span class="mat-fill" style="width:${Math.round(value.count / max * 100)}%"></span></span>
+      <span class="v">${value.count}</span>
+    </div>`).join('');
+  const missing = (materials.missing || []).length
+    ? `<div class="hintbox">缺资料：${esc(materials.missing.join('、'))}，相关口径只能靠代码反推。</div>`
+    : '';
+  box.innerHTML = `<h4>资料盘点</h4>${rows}${missing}`;
+}
+
+function renderBaseline(){
+  const baseline = DATA.baseline || {};
+  const items = baseline.items || [];
+  const box = document.getElementById('covBaseline');
+  if (!items.length) {
+    box.innerHTML = '';
+    return;
+  }
+  const rows = items.map(item => `
+    <li>${esc(item.severity)} ${esc(item.title)}<span class="loc">　${esc(item.location)}　${esc(item.reason)}</span></li>`).join('');
+  box.innerHTML = `<h4>基线内（已接受 ${items.length} 条）</h4>
+    <ul class="pill-list">${rows}</ul>
+    <div class="hintbox">已确认接受或延期，不计入结论与风险分；整改后复验通过即可从基线移除。</div>`;
+}
+
+renderHero();
+renderKpis();
+renderExec();
+renderDonut();
+renderBars();
+bindIssues();
+renderFilters();
+applyFilter();
+renderRoadmap();
+renderCoverage();
+bindControls();
+</script>
+</body>
+</html>

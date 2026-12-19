@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.LongTermMemoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-19T13:14:26" hostname="LAPTOP-UDIVLFPB" time="0.021">
+  <properties/>
+  <testcase name="keywordsCoverPronounsFamilyAndContentWords" classname="com.xiaoan.v2.LongTermMemoryTest" time="0.004"/>
+  <testcase name="extractsNameFamilyAddressPreferenceAllergyAndMeds" classname="com.xiaoan.v2.LongTermMemoryTest" time="0.014"/>
+  <testcase name="extractsMultipleFactsFromOneSentence" classname="com.xiaoan.v2.LongTermMemoryTest" time="0.001"/>
+  <testcase name="leavesQuestionsWithoutPersonalFactsEmpty" classname="com.xiaoan.v2.LongTermMemoryTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

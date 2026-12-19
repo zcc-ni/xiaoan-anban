@@ -1,0 +1,7 @@
+﻿小安 · 新版界面演示 | 画面来源
+本片依据共享盘 V2/android 的 Android A-r23 工程制作。界面为演示合成，未在设备上运行该版本。家庭消息、时间和操作结果为示例。
+00:00–00:29.5   保留青白精剪版9的黑白开场和原曲，小安图标直接出现，使用与 drawable-nodpi/xiaoan_sprout.png 一致的透明图。
+00:29.5–00:34.5   角色入口采用 evidence/C 内 entry13.png。
+00:34.5–00:39.5   依据 ElderActivity.kt 的守护管理布局、状态和按钮重新绘制。
+00:44.5–00:54.5、00:59.5–01:04.5、01:14.5–01:24.5   使用 inbox13.png、pending.png、followed.png 中的界面元素，按 ChildActivity.kt、InboxUiLogic.kt 绘制示例消息、详情与跟进状态。回拨为给家人的建议。
+其他镜头和音乐沿用此前确认的剪辑。

@@ -1,0 +1,163 @@
+{
+  "version": "B-r4",
+  "checkedAt": "2026-12-19T04:54:02.080Z",
+  "environment": "customer AStudio · Node v24.19.0 · headless Chrome CDP · temp backend data dir",
+  "note": "Real browser on empty inbox only; no reminders/events created, no model calls, token runtime-only and not printed. Non-empty cards/expand/follow-up/reorder and cross-client same-ID remain pending real data.",
+  "checks": [
+    {
+      "name": "real backend healthy on ephemeral port (temp empty data dir, no events)",
+      "ok": true,
+      "detail": "inbox untouched"
+    },
+    {
+      "name": "login page shows brand + concise form only (no dashboard)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "360px login: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"vw\":360,\"scrollWidth\":360,\"bad\":[]}"
+    },
+    {
+      "name": "login succeeds with runtime token; page version B-r4 and real empty inbox shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "token is not left visible in page body",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V3 page copy: 家里的事 / 委托与决定 disabled entries / 家庭提醒 / 已跟进说明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P1 entries not rendered on P0 first screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "both service entries are visible disabled buttons with aria/disabled semantics and 暂未开放 notice",
+      "ok": true,
+      "detail": "{\"aDisabled\":true,\"bDisabled\":true,\"aAria\":\"true\",\"bAria\":\"true\",\"aLabel\":\"请小安帮忙：帮家人把管家里的字调大一档，暂未开放\",\"bLabel\":\"需要我决定的事：帮家人看商品，给出建议，暂未开放\",\"aVisible\":true,\"bVisible\":true,\"notice\":2}"
+    },
+    {
+      "name": "clicking disabled service entries causes zero API requests, no forms/dialogs and no permission/state change",
+      "ok": true,
+      "detail": "{\"before\":{\"api\":1,\"nodes\":109,\"forms\":0},\"after\":{\"api\":1,\"nodes\":109,\"forms\":0,\"authHidden\":true}}"
+    },
+    {
+      "name": "360px: no horizontal overflow; service entries + empty state render",
+      "ok": true,
+      "detail": "{\"scrollWidth\":360,\"bad\":[],\"svc\":332}"
+    },
+    {
+      "name": "768px: no horizontal overflow; service entries + empty state render",
+      "ok": true,
+      "detail": "{\"scrollWidth\":768,\"bad\":[],\"svc\":736}"
+    },
+    {
+      "name": "1366px: no horizontal overflow; service entries + empty state render",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1366,\"bad\":[],\"svc\":840}"
+    },
+    {
+      "name": "keyboard ArrowRight switches filter and keeps visible focus on 待跟进",
+      "ok": true,
+      "detail": "{\"active\":\"filter-open\",\"openSelected\":\"true\",\"openActive\":true,\"outlineStyle\":\"solid\",\"outlineWidth\":\"3px\"}"
+    },
+    {
+      "name": "keyboard ArrowLeft returns focus/selection to 全部",
+      "ok": true,
+      "detail": "{\"active\":\"filter-all\",\"allSelected\":\"true\"}"
+    },
+    {
+      "name": "browser offline: disconnect banner + last update shown; empty state hidden; disabled services remain",
+      "ok": true,
+      "detail": "{\"label\":\"离线 · 保留上次列表\",\"bannerTitle\":\"连接中断 · 保留上次列表\",\"detail\":\"上次更新 12:53:57 · 网络异常，将每 2 秒继续重试。\",\"emptyHidden\":true,\"retryVisible\":true,\"noticeCount\":2}"
+    },
+    {
+      "name": "browser online again: auto reconnect restores empty state and keeps 全部 filter without duplicates",
+      "ok": true,
+      "detail": "{\"label\":\"实时连接中 · 正在接收提醒\",\"empty\":\"暂无需要处理的事\",\"filterAll\":\"true\"}"
+    },
+    {
+      "name": "final state: B-r4 logged in, empty real inbox, ready for real reminder events",
+      "ok": true,
+      "detail": "no events created"
+    }
+  ],
+  "widths": [
+    {
+      "width": 360,
+      "vw": 360,
+      "scrollWidth": 360,
+      "bad": [],
+      "aWidth": 330,
+      "svcWidth": 332,
+      "listHidden": true,
+      "emptyVisible": true
+    },
+    {
+      "width": 768,
+      "vw": 768,
+      "scrollWidth": 768,
+      "bad": [],
+      "aWidth": 734,
+      "svcWidth": 736,
+      "listHidden": true,
+      "emptyVisible": true
+    },
+    {
+      "width": 1366,
+      "vw": 1366,
+      "scrollWidth": 1366,
+      "bad": [],
+      "aWidth": 838,
+      "svcWidth": 840,
+      "listHidden": true,
+      "emptyVisible": true
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "web-b-r4-login-1366.png",
+      "bytes": 53225
+    },
+    {
+      "name": "web-b-r4-login-360.png",
+      "bytes": 36183
+    },
+    {
+      "name": "web-b-r4-360-empty.png",
+      "bytes": 59788
+    },
+    {
+      "name": "web-b-r4-768-empty.png",
+      "bytes": 66326
+    },
+    {
+      "name": "web-b-r4-1366-empty.png",
+      "bytes": 77707
+    },
+    {
+      "name": "web-b-r4-360-focus.png",
+      "bytes": 60250
+    },
+    {
+      "name": "web-b-r4-360-offline.png",
+      "bytes": 56504
+    },
+    {
+      "name": "web-b-r4-360-reconnected.png",
+      "bytes": 60398
+    },
+    {
+      "name": "web-b-r4-ready-1366.png",
+      "bytes": 78457
+    }
+  ]
+}

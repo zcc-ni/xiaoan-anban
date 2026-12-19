@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.ModelConnectionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T11:38:39" hostname="LAPTOP-UDIVLFPB" time="0.012">
+  <properties/>
+  <testcase name="missingFamilyCredentialsDoNotBlameTheModel" classname="com.xiaoan.v2.ModelConnectionTest" time="0.008"/>
+  <testcase name="textAlternatives" classname="com.xiaoan.v2.ModelConnectionTest" time="0.003"/>
+  <testcase name="rejectsIncompleteAndEmptyResponses" classname="com.xiaoan.v2.ModelConnectionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

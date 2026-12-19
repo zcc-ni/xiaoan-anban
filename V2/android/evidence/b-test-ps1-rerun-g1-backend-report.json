@@ -1,0 +1,77 @@
+{
+  "suite": "V2 B-side contract and G1 regression",
+  "version": "B-r2",
+  "startedAt": "2026-12-18T16:22:37Z",
+  "durationSeconds": 6.734,
+  "testsRun": 16,
+  "passed": 16,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "outcomes": [
+    {
+      "test": "__main__.ContractTests.test_auth_and_role_matrix",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_cli_startup_and_generated_local_tokens_never_logged",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_concurrent_same_event_id_creates_once_and_broadcasts_once",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_double_repairs_coexist_and_target_ids_isolate_changes",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_event_id_idempotency_covers_ignore_create_and_close",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_g1_1_follow_up_keeps_repair",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_g1_2_resolved_removes_repair",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_g1_3_resolved_after_follow_up",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_g1_4_deny_after_follow_up",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_g1_5_and_6_urgent_survives_repair_resolve_and_deny",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_health_and_same_origin_family_hosting",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_inbox_shape_utc_time_and_storage_has_no_transcript_columns",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_invalid_reports_return_422_and_do_not_change_state",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_missing_targets_are_ignored_without_guessing",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_persistence_across_restart",
+      "status": "PASS"
+    },
+    {
+      "test": "__main__.ContractTests.test_websocket_broadcasts_only_actual_changes",
+      "status": "PASS"
+    }
+  ]
+}

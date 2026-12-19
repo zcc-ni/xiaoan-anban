@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="128" fill="#2F6B4F"/>
+  <circle cx="256" cy="256" r="168" fill="#F7F2E8"/>
+  <text x="256" y="330" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="220" font-weight="700" fill="#2F6B4F">安</text>
+</svg>

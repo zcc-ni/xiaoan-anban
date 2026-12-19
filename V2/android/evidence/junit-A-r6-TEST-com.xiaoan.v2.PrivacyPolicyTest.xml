@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.PrivacyPolicyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:48:47" hostname="LAPTOP-UDIVLFPB" time="0.003">
+  <properties/>
+  <testcase name="denyInWindowCancelsOnlyMatchingTopicAndNoSend" classname="com.xiaoan.v2.PrivacyPolicyTest" time="0.001"/>
+  <testcase name="urgentAlwaysWinsEvenWithDenyOrResolved" classname="com.xiaoan.v2.PrivacyPolicyTest" time="0.0"/>
+  <testcase name="ordinaryClassificationAndFixedSummaryIgnoreModelText" classname="com.xiaoan.v2.PrivacyPolicyTest" time="0.0"/>
+  <testcase name="targetSelectionNeverGuessesOrBatches" classname="com.xiaoan.v2.PrivacyPolicyTest" time="0.001"/>
+  <testcase name="normalOpenHeldForThreeSecondsThenDue" classname="com.xiaoan.v2.PrivacyPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

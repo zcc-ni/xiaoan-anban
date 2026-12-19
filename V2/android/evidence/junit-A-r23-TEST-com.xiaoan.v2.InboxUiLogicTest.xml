@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.xiaoan.v2.InboxUiLogicTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-19T13:14:25" hostname="LAPTOP-UDIVLFPB" time="0.01">
+  <properties/>
+  <testcase name="allFilterKeepsEveryStatus" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.006"/>
+  <testcase name="urgentJumpOnlyUnderOtherFiltersWithOpenUrgent" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="durationFormatsAsHoursMinutesSeconds" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.001"/>
+  <testcase name="emptyCopyDistinguishesNoDataAndFilterEmpty" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="openUrgentIsPinnedFirst" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="followedFilterShowsOnlyFollowedUp" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="expandedIdSurvivesRefreshReorderButNotRemoval" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="labelsMatchPrototypeVocabulary" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="expandedDetailsUseOnlyAllowedFieldsAndNeverInventMissingOnes" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="urgentTopHintShowsWheneverAnyOpenUrgentExistsRegardlessOfFilter" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="expandIsByIdAndResetsOnlyWhenSameIdClicked" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.001"/>
+  <testcase name="pinnedOrderIsStableAmongMultipleUrgentOpen" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <testcase name="openFilterShowsOnlyOpen" classname="com.xiaoan.v2.InboxUiLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
