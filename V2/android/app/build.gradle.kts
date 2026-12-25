@@ -12,8 +12,8 @@ android {
         applicationId = "com.xiaoan.v2"
         minSdk = 24
         targetSdk = 35
-        versionCode = 32
-        versionName = "A-r23"
+        versionCode = 33
+        versionName = "A-r24"
     }
 
     buildFeatures { buildConfig = true }
