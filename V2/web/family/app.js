@@ -147,7 +147,17 @@
     state.inFlight = false;
   }
 
+  function showWeekly(text) {
+    var panel = byId("care-week");
+    var report = byId("care-report");
+    var value = typeof text === "string" ? text : "";
+    if (report.textContent !== value) report.textContent = value;
+    panel.hidden = !value;
+    if (!value) panel.open = false;
+  }
+
   function resetState() {
+    showWeekly("");
     state.items = [];
     state.lastListSig = "";
     if (els && els.reminderList) {
@@ -224,6 +234,7 @@
     // 401/403 清理不可访问内容，避免从旧列表或旧详情链接读到旧内容。
     resetAssist(true);
     state.token = null;
+    showWeekly("");
     state.items = [];
     state.hasLoaded = false;
     state.lastSuccessAt = null;
@@ -703,7 +714,7 @@
       "/api/v1/inbox",
       {
         method: "GET",
-        headers: { Authorization: "Bearer " + state.token }
+        headers: { Authorization: "Bearer " + state.token, "X-Xiaoan-Care": "weekly" }
       },
       session
     )
@@ -721,6 +732,7 @@
           throw new Error("HTTP " + response.status);
         }
         state.items = core.parseInboxPayload(data);
+        showWeekly(data.weekly);
         state.hasLoaded = true;
         state.online = true;
         state.lastSuccessAt = new Date();

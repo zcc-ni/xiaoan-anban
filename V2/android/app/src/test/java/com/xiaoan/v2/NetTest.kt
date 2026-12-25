@@ -206,6 +206,16 @@ class NetTest {
     }
 
     @Test
+    fun weeklyReportOnlyRequestedByForeground() {
+        server.enqueue(jsonResponse("""{"items":[],"weekly":"近七天"}"""))
+        assertEquals("近七天", Net.getFamilyOverview(config()).weekly)
+        assertEquals("weekly", server.takeRequest().getHeader("X-Xiaoan-Care"))
+        server.enqueue(jsonResponse("""{"items":[]}"""))
+        assertTrue(Net.getInbox(config()).isEmpty())
+        assertNull(server.takeRequest().getHeader("X-Xiaoan-Care"))
+    }
+
+    @Test
     fun inboxParsesItemsAndUsesFamilyBearer() {
         server.enqueue(
             jsonResponse(

@@ -633,10 +633,14 @@ test("connect: Bearer in memory, empty token rejected, urgent prompt before serv
   assert.equal(app.$("loading-state").hidden, false);
   assert.equal(app.$("empty-state").hidden, true);
 
+  const lamp = "客厅吊灯反复闪烁。请确认闪烁是否持续，商量何时安排检修。";
+  assert.equal(app.calls[0].headers["X-Xiaoan-Care"], "weekly");
+  const fall = "刚才 · 卫生间｜求助中提到有人摔倒，无法自行起身。请立即联系，确认能否回应、身边是否有人。";
   first.respond(200, {
+    weekly: "客厅吊灯近 7 天提到 3 次",
     items: [
-      item("r-1", { createdAt: "2026-12-18T12:30:00Z" }),
-      urgentItem("r-2", { createdAt: "2026-12-18T12:20:00Z" }),
+      item("r-1", { createdAt: "2026-12-18T12:30:00Z", summary: lamp }),
+      urgentItem("r-2", { createdAt: "2026-12-18T12:20:00Z", summary: fall }),
       item("r-3", { status: "FOLLOWED_UP", createdAt: "2026-12-18T12:10:00Z" })
     ]
   });
@@ -655,6 +659,11 @@ test("connect: Bearer in memory, empty token rejected, urgent prompt before serv
   const cards = app.cards();
   assert.deepEqual(cards.map((c) => c.dataset.reminderId), ["r-2", "r-1", "r-3"]);
   const urgentText = app.text(cards[0]);
+  assert.ok(urgentText.includes(fall));
+  assert.equal(app.$("care-week").hidden, false);
+  assert.equal(app.$("care-report").textContent, "客厅吊灯近 7 天提到 3 次");
+  assert.ok(app.text(cards[1]).includes(lamp));
+  assert.ok(!urgentText.includes(lamp));
   assert.ok(cards[0].className.includes("urgent"));
   assert.ok(urgentText.includes("紧急 · 安全求助"));
   assert.ok(urgentText.includes("待跟进"));
@@ -1240,10 +1249,13 @@ test("hidden tab pauses polling; visible return refreshes immediately keeping fi
 
 test("disconnect clears memory token and list and stops polling", async () => {
   const app = createApp();
-  app.setPlan(() => ({ status: 200, body: { items: [item("r-1")] } }));
+  app.setPlan(() => ({ status: 200, body: { items: [item("r-1")], weekly: "关怀记录" } }));
   app.submitToken("family-token");
   await app.flush();
+  assert.equal(app.$("care-report").textContent, "关怀记录");
   app.$("disconnect-btn").dispatch("click");
+  assert.equal(app.$("care-report").textContent, "");
+  assert.equal(app.$("care-week").hidden, true);
   assert.equal(app.$("auth-panel").hidden, false);
   assert.equal(app.$("dashboard").hidden, true);
   assert.equal(app.$("family-token").value, "");

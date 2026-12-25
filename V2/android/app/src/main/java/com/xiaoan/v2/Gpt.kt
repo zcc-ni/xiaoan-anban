@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * Custom（OpenAI 兼容）直连客户端：POST {endpoint} chat/completions + 本机转写。
  * - API Key 只在请求头中使用，不写入日志/证据；
  * - 任何非 2xx、超时、缺少 content、非 JSON、缺转写均抛出 IOException，由服务显示“模型失败”；
- * - 模型自由 summary 不返回/不使用；隐私过滤与固定模板在 PrivacyPolicy。
+ * - 模型自由 summary 不返回/不使用；摘要由本机按事件提取。
  */
 object Gpt {
     private val JSON = "application/json; charset=utf-8".toMediaType()
@@ -25,7 +25,7 @@ object Gpt {
 1) 只分析给定文字，不再转写或复述原文；
 2) 判断是否需要提醒子女，并按下面的枚举输出。
 只输出一个 JSON 对象，不要 Markdown 代码块，不要任何解释。JSON 结构：
-{"needReminder": boolean, "topic": "REPAIR|OTHER|URGENT", "intent": "OPEN|RESOLVED|DENY|IGNORE|ALERT", "priority": "NORMAL|URGENT", "summary": "给子女看的简短中文摘要（App 只使用固定模板）"}
+{"needReminder": boolean, "topic": "REPAIR|OTHER|URGENT", "intent": "OPEN|RESOLVED|DENY|IGNORE|ALERT", "priority": "NORMAL|URGENT"}
 规则：
 - 灯具坏了/不亮/闪/需要修 -> topic=REPAIR, intent=OPEN, priority=NORMAL, needReminder=true。
 - 说灯已经修好/好了 -> topic=REPAIR, intent=RESOLVED, priority=NORMAL, needReminder=false。

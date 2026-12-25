@@ -149,6 +149,19 @@ class QuestionSafetyTest {
     }
 
     @Test
+    fun eventDetailsAndLegacyFallbackShareOneId() {
+        server.enqueue(jsonResponse("""{"error":"invalid_request"}""", 422))
+        server.enqueue(jsonResponse("""{"eventId":"x","result":"CREATED","reminderId":"r-7"}"""))
+        assertTrue(QuestionSafety.pushDanger(config(), question = "刚才我在卫生间摔倒了，起不来，电话13812345678"))
+        val first = JSONObject(server.takeRequest().body.readUtf8())
+        val second = JSONObject(server.takeRequest().body.readUtf8())
+        assertEquals("刚才 · 卫生间｜求助中提到有人摔倒，无法自行起身。请立即联系，确认能否回应、身边是否有人。", first.getString("summary"))
+        assertFalse(first.toString().contains("13812345678"))
+        assertEquals(first.getString("eventId"), second.getString("eventId"))
+        assertEquals(PrivacyPolicy.SUMMARY_URGENT, second.getString("summary"))
+    }
+
+    @Test
     fun pushDangerSendsFixedAlertAndParsesCreated() {
         server.enqueue(jsonResponse("""{"eventId":"x","result":"CREATED","reminderId":"r-7"}"""))
         assertTrue(QuestionSafety.pushDanger(config(), maxAttempts = 2, backoffMs = 0L))

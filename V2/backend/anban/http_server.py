@@ -465,6 +465,9 @@ class AnbanRequestHandler(BaseHTTPRequestHandler):
         )
 
     def _handle_inbox_get(self) -> None:
+        if self.headers.get("X-Xiaoan-Care") == "weekly":
+            self._send_json(200, self.app.store.family_overview())
+            return
         items = self.app.store.get_inbox()
         self._send_json(200, {"items": items})
 

@@ -738,7 +738,23 @@ p {
   color: var(--teal-deep);
 }
 
+.care-week {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  border-radius: 16px;
+  padding: 0 18px;
+  margin: 12px 0;
+}
+.care-week summary { cursor: pointer; font-weight: 700; padding: 15px 0; }
+#care-report {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  padding: 4px 0 18px;
+  color: var(--ink);
+}
 .reminder-summary {
+  white-space: pre-line;
   display: block;
   margin: 11px 0 8px;
   color: #20312b;

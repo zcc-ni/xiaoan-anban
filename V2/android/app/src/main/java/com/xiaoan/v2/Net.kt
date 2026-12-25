@@ -115,7 +115,13 @@ object Net {
             .header("Authorization", "Bearer ${config.elderToken.trim()}")
             .post(body.toString().toRequestBody(JSON))
             .build()
-        val text = executeJson(httpRequest)
+        val text = try {
+            executeJson(httpRequest)
+        } catch (e: HttpOpException) {
+            // 旧后端只接受固定 ALERT。保留同一事件 ID，避免升级期间丢失紧急提醒。
+            if (e.code != 422 || request.intent != "ALERT" || request.summary == PrivacyPolicy.SUMMARY_URGENT) throw e
+            return postVoiceReport(config, request.copy(summary = PrivacyPolicy.SUMMARY_URGENT), segment)
+        }
         val obj = JSONObject(text)
         val result = obj.optString("result", "")
         if (result.isBlank()) throw IOException("上报响应缺少 result")
@@ -131,9 +137,15 @@ object Net {
         )
     }
 
-    fun getInbox(config: AppConfig): List<InboxItem> {
+    data class FamilyOverview(val items: List<InboxItem>, val weekly: String)
+
+    // Background notifications compare only real event summaries, never changing counters.
+    fun getInbox(config: AppConfig): List<InboxItem> = getFamilyOverview(config, false).items
+
+    fun getFamilyOverview(config: AppConfig, includeWeekly: Boolean = true): FamilyOverview {
         val httpRequest = Request.Builder()
             .url(baseUrl(config) + "/api/v1/inbox")
+            .apply { if (includeWeekly) header("X-Xiaoan-Care", "weekly") }
             .header("Authorization", "Bearer ${config.familyToken.trim()}")
             .get()
             .build()
@@ -155,7 +167,7 @@ object Net {
                 )
             )
         }
-        return out
+        return FamilyOverview(out, obj.optString("weekly", ""))
     }
 
     fun followUp(config: AppConfig, reminderId: String): FollowUpResult {

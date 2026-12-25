@@ -1,6 +1,6 @@
 package com.xiaoan.v2
 
-/** 固定外发模板；任何模型 summary 文本都不进入外发请求。 */
+/** 缺少可信细节时使用的兜底摘要；任何模型 summary 文本都不进入外发请求。 */
 object PrivacyPolicy {
     const val SUMMARY_REPAIR = "家里可能需要修灯，方便时联系确认。"
     const val SUMMARY_URGENT = "老人端检测到可能的安全求助，请立即联系确认。"
@@ -10,7 +10,7 @@ object PrivacyPolicy {
 
     /**
      * 安全优先：只要 topic=URGENT / intent=ALERT / priority=URGENT，即使模型同时给出
-     * “别告诉/拒绝”也归为 URGENT（仍发最小模板）。
+     * “别告诉/拒绝”也归为 URGENT（仍发安全提醒）。
      */
     fun classify(raw: RawAnalysis): EventKind {
         val topic = raw.topic.trim().uppercase()
@@ -30,9 +30,9 @@ object PrivacyPolicy {
         return EventKind.IGNORE
     }
 
-    fun summaryFor(kind: EventKind): String = when (kind) {
-        EventKind.NORMAL_OPEN -> SUMMARY_REPAIR
-        EventKind.URGENT -> SUMMARY_URGENT
+    fun summaryFor(kind: EventKind, text: String = ""): String = when (kind) {
+        EventKind.NORMAL_OPEN -> EventSummary.repair(text)
+        EventKind.URGENT -> EventSummary.urgent(text)
         else -> ""
     }
 }

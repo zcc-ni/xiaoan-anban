@@ -785,7 +785,7 @@ class ElderActivity : Activity() {
             }
             var pushed = false
             if (dangerous) {
-                pushed = QuestionSafety.pushDanger(config)
+                pushed = QuestionSafety.pushDanger(config, question = text)
                 if (seq == askSeq && !askCancelled) {
                     askNoticeText = if (pushed) "已提醒家人留意，请保持电话畅通。"
                     else "没能自动提醒家人，请直接联系家人；紧急情况请拨打 120 / 119 / 110。"
@@ -888,7 +888,7 @@ class ElderActivity : Activity() {
                 val sb = StringBuilder("# 问小安\n\n## 提问\n\n${text.prependIndent()}\n\n## 回复\n\n${reply.prependIndent()}\n")
                 if (dangerous) {
                     sb.append("\n## 家人提醒\n\n")
-                        .append(if (pushed) "已发送安全提醒（仅固定模板，不含提问原文）。" else "未能发送安全提醒。")
+                        .append(if (pushed) "已发送安全提醒（仅事件摘要，不含提问原文）。" else "未能发送安全提醒。")
                         .append("\n")
                 }
                 if (assist) {

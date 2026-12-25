@@ -44,6 +44,8 @@ class ChildActivity : Activity() {
     private lateinit var connSub: TextView
     private lateinit var retryLink: TextView
     private lateinit var urgentBanner: LinearLayout
+    private lateinit var weeklyToggle: TextView
+    private lateinit var weeklyText: TextView
     private lateinit var actionErrorView: TextView
     private lateinit var listContainer: LinearLayout
     private lateinit var filterAll: TextView
@@ -183,6 +185,21 @@ class ChildActivity : Activity() {
         }
         urgentBanner.addView(jump)
         content.addView(urgentBanner)
+        weeklyText = Ui.text(ctx, "", 15f, Ui.TEAL_DEEP, lineSpacing = 1.45f).apply {
+            visibility = View.GONE
+            Ui.margin(this, 0, 0, 0, 14, ctx)
+        }
+        weeklyToggle = Ui.text(ctx, "家庭关怀周报 · 查看近 7 天", 15f, Ui.TEAL_DEEP, bold = true).apply {
+            visibility = View.GONE
+            setPadding(0, Ui.dp(ctx, 15), 0, Ui.dp(ctx, 15))
+            setOnClickListener {
+                val expand = weeklyText.visibility != View.VISIBLE
+                weeklyText.visibility = if (expand) View.VISIBLE else View.GONE
+                text = if (expand) "家庭关怀周报 · 收起" else "家庭关怀周报 · 查看近 7 天"
+            }
+        }
+        content.addView(weeklyToggle)
+        content.addView(weeklyText)
 
         // 子女首页聚焦家庭提醒；保留小安协助入口，去掉决定事项卡片。
         content.addView(buildChildDelegateSection())
@@ -585,7 +602,17 @@ class ChildActivity : Activity() {
     private fun configured(cfg: AppConfig) =
         cfg.familyToken.isNotBlank() && runCatching { Net.baseUrl(cfg) }.isSuccess
 
+    private fun showWeekly(report: String) {
+        if (weeklyText.text.toString() != report) weeklyText.text = report
+        weeklyToggle.visibility = if (report.isBlank()) View.GONE else View.VISIBLE
+        if (report.isBlank()) {
+            weeklyText.visibility = View.GONE
+            weeklyToggle.text = "家庭关怀周报 · 查看近 7 天"
+        }
+    }
+
     private fun clearInbox() {
+        showWeekly("")
         items = emptyList()
         expandedId = null
         highlightId = null
@@ -619,7 +646,7 @@ class ChildActivity : Activity() {
         if (!refreshing.compareAndSet(false, true)) return
         io.execute {
             try {
-                val fetched = Net.getInbox(config)
+                val fetched = Net.getFamilyOverview(config)
                 main.post {
                     refreshing.set(false)
                     if (refreshButton.text != "刷新") {
@@ -629,7 +656,8 @@ class ChildActivity : Activity() {
                     if (!active || isFinishing || isDestroyed) return@post
                     if (config != lastConfig) return@post
                     authRejected = false
-                    items = fetched
+                    items = fetched.items
+                    showWeekly(fetched.weekly)
                     hasLoadedOnce = true
                     uiError = ""
                     lastSuccessAt = clockNow()

@@ -36,7 +36,7 @@ object ConversationStore {
             sb.append("- 结局：`").append(row.outcome).append("`")
             if (row.note.isNotBlank()) sb.append(" — ").append(row.note)
             sb.append("\n")
-            if (row.summary.isNotBlank()) sb.append("- 上报摘要（固定模板）：").append(row.summary).append("\n")
+            if (row.summary.isNotBlank()) sb.append("- 上报摘要：").append(row.summary).append("\n")
             sb.append("\n")
             if (row.lines.isEmpty()) {
                 sb.append("（无可用转写）\n\n")

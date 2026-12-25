@@ -39,6 +39,20 @@ class PrivacyPolicyTest {
     }
 
     @Test
+    fun factsComeOnlyFromCurrentEvent() {
+        val kind = PrivacyPolicy.EventKind.NORMAL_OPEN
+        assertEquals("客厅吊灯反复闪烁。请确认闪烁是否持续，商量何时安排检修。",
+            PrivacyPolicy.summaryFor(kind, "客厅的吊灯一直闪，旧鞋磨脚别告诉孩子"))
+        assertTrue(PrivacyPolicy.summaryFor(kind, "卧室灯不亮了，晚上看不清路").startsWith("卧室灯无法点亮。还提到看不清路"))
+        assertEquals("", PrivacyPolicy.summaryFor(PrivacyPolicy.EventKind.DENY, "厨房灯坏了"))
+        val gas = PrivacyPolicy.summaryFor(PrivacyPolicy.EventKind.URGENT, "厨房闻到燃气味，没有起火")
+        assertEquals("厨房｜求助中提到闻到燃气味。请立即联系，确认是否已远离现场。", gas)
+        assertEquals(PrivacyPolicy.SUMMARY_URGENT, EventSummary.urgent("如果摔倒了怎么办"))
+        assertEquals(PrivacyPolicy.SUMMARY_URGENT, EventSummary.urgent("我没有摔倒"))
+        assertTrue(EventSummary.urgent("我胸闷，喘不上气").contains("胸闷，呼吸困难"))
+    }
+
+    @Test
     fun normalOpenHeldForThreeSecondsThenDue() {
         val w = WindowPolicy()
         val held = w.add("e1", "REPAIR", 10_000L)

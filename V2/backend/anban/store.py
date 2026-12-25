@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from . import care
+
 ACTIVE_STATUSES = ("OPEN", "FOLLOWED_UP")
 CLOSED_STATUSES = ("RESOLVED", "REVOKED")
 
@@ -87,6 +89,12 @@ class ReminderStore:
 
             CREATE INDEX IF NOT EXISTS idx_reminders_active
                 ON reminders (priority, id);
+            CREATE INDEX IF NOT EXISTS idx_event_mentions ON events(reminder_id, result, processed_at);
+            CREATE INDEX IF NOT EXISTS idx_event_time ON events(result, processed_at);
+            CREATE TABLE IF NOT EXISTS lamp_history (
+                event_id TEXT PRIMARY KEY REFERENCES events(event_id),
+                issue TEXT NOT NULL
+            );
             """
         )
 
@@ -123,13 +131,18 @@ class ReminderStore:
             ).fetchall()
             return [self._row_to_item(row) for row in rows]
 
+    def family_overview(self):
+        with self._lock:
+            items = self.get_inbox()
+            return {"items": items, "weekly": care.weekly(self._conn, items, utc_now())}
+
     def process_report(self, report: dict[str, Any]) -> ReportOutcome:
         """Apply a validated report atomically and idempotently."""
 
         event_id = report["eventId"]
         intent = report["intent"]
-        summary = report["summary"]
         topic = report["topic"]
+        summary = care.stable_summary(topic, report["summary"])
         priority = report["priority"]
         target_id = report.get("targetReminderId")
 
@@ -153,7 +166,18 @@ class ReminderStore:
                 changed = False
                 reminder_id: str | None = None
 
-                if intent in {"OPEN", "ALERT"}:
+                repeat = care.find_repeat(self._conn, topic, summary, now) if intent == "OPEN" else None
+                if repeat:
+                    reminder_id = self._api_id(repeat["id"])
+                    # Keep the existing client contract and link all mentions to the same card.
+                    result = "CREATED"
+                    changed = repeat["summary"] != summary
+                    if changed:
+                        self._conn.execute(
+                            "UPDATE reminders SET summary=?, updated_at=?, status='OPEN' WHERE id=?",
+                            (summary, now, repeat["id"]),
+                        )
+                elif intent in {"OPEN", "ALERT"}:
                     cursor = self._conn.execute(
                         """
                         INSERT INTO reminders
@@ -207,6 +231,15 @@ class ReminderStore:
                     """,
                     (event_id, result, reminder_id, now),
                 )
+                if intent == "OPEN" and topic == "REPAIR":
+                    lamp = care.LAMP.match(summary)
+                    if lamp:
+                        self._conn.execute("INSERT INTO lamp_history VALUES (?, ?)", (event_id, lamp["issue"]))
+                if result == "REVOKED":
+                    self._conn.execute(
+                        "DELETE FROM lamp_history WHERE event_id IN (SELECT event_id FROM events WHERE reminder_id=?)",
+                        (reminder_id,),
+                    )
                 self._conn.execute("COMMIT")
             except Exception:
                 self._conn.execute("ROLLBACK")

@@ -42,4 +42,7 @@ outputs/
 *.png
 *.jpg
 *.jpeg
+# 编译应用时需要的形象与启动图标
+!V2/android/app/src/main/res/drawable-nodpi/xiaoan_sprout*.png
+!V2/android/app/src/main/res/mipmap-*/ic_launcher*.png
 audio-check/

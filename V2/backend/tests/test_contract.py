@@ -428,6 +428,43 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(self.get_inbox(srv).json, {"items": []})
             self.assert_error(self.follow_up(srv, reminder_id), 404, "not_found")
 
+    def test_weekly_merges_mentions_and_respects_revoke(self):
+        with RunningServer() as srv:
+            def overview():
+                return self.api(srv, "GET", "/api/v1/inbox", token=srv.tokens[1],
+                                headers={"X-Xiaoan-Care": "weekly"}).json
+            first = "客厅吊灯反复闪烁。请确认闪烁是否持续，商量何时安排检修。"
+            rid = self.create_reminder(srv, "flicker", summary=first)
+            self.follow_up(srv, rid)
+            self.assertEqual(self.create_reminder(srv, "again", summary=first), rid)
+            self.post_report(srv, make_report("again", summary=first))
+            self.assertEqual(overview()["items"][0]["status"], "FOLLOWED_UP")
+            self.assertIn("提到 2 次", overview()["weekly"])
+            self.assertEqual(self.get_inbox(srv).json["items"][0]["summary"], first)
+            self.assertEqual(self.create_reminder(srv, "dark", summary="客厅吊灯无法点亮。请联系维修。"), rid)
+            self.assertIn("从“反复闪烁”变为“无法点亮”", overview()["weekly"])
+            self.assertEqual(overview()["items"][0]["status"], "OPEN")
+            self.assertNotEqual(self.create_reminder(srv, "other", summary=first.replace("客厅", "餐厅")), rid)
+            self.post_report(srv, make_report("revoke", intent="DENY", target=rid))
+            self.assertNotIn("客厅", overview()["weekly"])
+            self.assertEqual(len(overview()["items"]), 1)
+            alert = "厨房｜求助中提到闻到燃气味。请立即联系，确认是否已远离现场。"
+            a = self.create_reminder(srv, "urgent1", intent="ALERT", summary=alert)
+            b = self.create_reminder(srv, "urgent2", intent="ALERT", summary=alert)
+            self.assertNotEqual(a, b)
+            self.assertIn("闻到燃气味（2 次）", overview()["weekly"])
+            self.assertEqual(len(overview()["items"]), 3)
+
+    def test_event_summaries_reach_family_without_free_text_alerts(self) -> None:
+        with RunningServer() as srv:
+            normal = "客厅吊灯反复闪烁。请确认闪烁是否持续，商量何时安排检修。"
+            alert = "刚才 · 卫生间｜求助中提到有人摔倒，无法自行起身。请立即联系，确认能否回应、身边是否有人。"
+            self.create_reminder(srv, "lamp", summary=normal)
+            self.create_reminder(srv, "fall", intent="ALERT", summary=alert)
+            self.assertEqual([r["summary"] for r in self.get_inbox(srv).json["items"]], [alert, normal])
+            for bad in [alert + "电话123456", alert.replace("卫生间", "某小区1号"), alert.replace("有人摔倒", "原文")]:
+                self.assert_error(self.post_report(srv, make_report("bad", intent="ALERT", summary=bad)), 422, "invalid_request")
+
     def test_g1_5_and_6_urgent_survives_repair_resolve_and_deny(self) -> None:
         with RunningServer() as srv:
             # Case 5: repair + fall -> resolve repair -> fall remains.

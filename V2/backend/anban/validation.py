@@ -2,10 +2,26 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Any
 
 FIXED_ALERT_SUMMARY = "老人端检测到可能的安全求助，请立即联系确认。"
+
+# 与 Android EventSummary 的有限事实词表对应。只接受完整组合，不允许追加对话或地址。
+_TIME = r"(?:刚才|刚刚|今天早上|今天下午|今晚|昨晚|昨天|这几天)"
+_PLACE = r"(?:卫生间|浴室|厨房|客厅|卧室|走廊|楼梯间|阳台|玄关|门口|楼下|洗手间|厕所|餐厅)"
+_FACT = (
+    r"(?:出现明火|有烟雾|闻到燃气味|疑似漏气|疑似漏电或触电|有人摔倒|无法自行起身|胸部疼痛|"
+    r"胸闷|呼吸困难|无法唤醒或意识异常|说话不清|肢体无力|出血|有人受伤|疑似噎住|出现抽搐|"
+    r"可能误服药物或中毒|有人被困|有自伤风险|有人呼救)"
+)
+_ALERT = re.compile(
+    rf"(?:(?:{_TIME}(?: · {_PLACE})?|{_PLACE})｜)?求助中提到{_FACT}(?:，{_FACT}){{0,2}}"
+    r"(?:，提到独处)?。请立即联系，确认(?:是否已到安全位置|是否已远离现场|能否回应、身边是否有人|"
+    r"不适是否仍在持续、身边是否有人|现场是否有人协助|身边是否有人协助|受伤情况、身边是否有人|"
+    r"所在位置、身边是否有人|所在位置和求助原因)。"
+)
 
 TOPICS = {"REPAIR", "OTHER", "URGENT"}
 INTENTS = {"OPEN", "RESOLVED", "DENY", "IGNORE", "ALERT"}
@@ -155,8 +171,8 @@ def validate_report(payload: Any) -> dict[str, Any]:
                 raise ValidationError("ALERT requires needReminder=true")
             if topic != "URGENT" or priority != "URGENT":
                 raise ValidationError("ALERT requires URGENT topic and priority")
-            if summary != FIXED_ALERT_SUMMARY:
-                raise ValidationError("ALERT summary must use the fixed template")
+            if summary != FIXED_ALERT_SUMMARY and not _ALERT.fullmatch(summary):
+                raise ValidationError("invalid safety summary")
         else:  # IGNORE
             if need_reminder is not False:
                 raise ValidationError("IGNORE requires needReminder=false")

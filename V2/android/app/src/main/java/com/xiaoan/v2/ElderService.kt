@@ -33,7 +33,7 @@ import kotlin.math.sqrt
  * - 仅用户手动开始后采集真实麦克风（AudioRecord 16k/mono/16bit + VAD 切段 + 临时 WAV）；
  * - 配置或麦克风权限缺失时明确提示并停止，不启动录音；不提供样例/模拟路径，不自动启动；
  * - 每个语音段只调用一次用户配置的真实模型（不自动重试扣费）；失败显示“模型失败”，不伪装成功；
- * - 隐私：普通 OPEN 等 3 秒窗口；窗口内 DENY/RESOLVED 本机拦截；紧急立即发送最小模板；
+ * - 隐私：普通 OPEN 等 3 秒窗口；窗口内 DENY/RESOLVED 本机拦截；紧急立即发送事件摘要；
  *   创建回执未到时缓存关闭操作；后端失败用同一 eventId 自动重试（不发模型）；
  * - 本地：SQLite 完整转写/时间轴 + reminder_links + 每会话私有 Markdown；临时 WAV 处理完删除。
  */
@@ -67,7 +67,8 @@ class ElderService : Service() {
         val topic: String,
         val startedAt: String,
         val startMs: Long,
-        val endMs: Long
+        val endMs: Long,
+        val summary: String
     )
 
     private data class CloseReq(
@@ -90,6 +91,7 @@ class ElderService : Service() {
         val startedAt: String,
         val startMs: Long,
         val endMs: Long,
+        val summary: String,
         val attempts: Int = 0
     )
 
@@ -458,7 +460,7 @@ class ElderService : Service() {
     ) {
         if (!running) return
         val kind = PrivacyPolicy.classify(raw)
-        val fixedSummary = PrivacyPolicy.summaryFor(kind)
+        val eventSummary = PrivacyPolicy.summaryFor(kind, lines.joinToString("，") { it.text })
         val initialOutcome = when (kind) {
             PrivacyPolicy.EventKind.NORMAL_OPEN -> "pending_window"
             PrivacyPolicy.EventKind.URGENT -> "sending_urgent"
@@ -466,22 +468,22 @@ class ElderService : Service() {
             PrivacyPolicy.EventKind.IGNORE -> "ignored"
         }
         val initialNote = when (kind) {
-            PrivacyPolicy.EventKind.NORMAL_OPEN -> "普通提醒等待 3 秒确认窗口；固定模板外发"
-            PrivacyPolicy.EventKind.URGENT -> "紧急求助不等待窗口；立即发送最小模板"
+            PrivacyPolicy.EventKind.NORMAL_OPEN -> "普通提醒等待 3 秒确认窗口；事件摘要外发"
+            PrivacyPolicy.EventKind.URGENT -> "紧急求助不等待窗口；立即发送事件摘要"
             PrivacyPolicy.EventKind.RESOLVED, PrivacyPolicy.EventKind.DENY -> "处理关闭/撤销请求"
             PrivacyPolicy.EventKind.IGNORE -> "模型判断无需提醒；不外发"
         }
         db.insertNewSegment(
             eventId, sid, startedAt, startMs, endMs,
             raw.topic.trim().uppercase(), raw.intent.trim().uppercase(), raw.priority.trim().uppercase(),
-            initialOutcome, fixedSummary, initialNote, source, lines
+            initialOutcome, eventSummary, initialNote, source, lines
         )
 
         when (kind) {
             PrivacyPolicy.EventKind.NORMAL_OPEN -> {
                 val now = System.currentTimeMillis()
                 window.add(eventId, "REPAIR", now)
-                pendingPayloads[eventId] = PendingOpen(eventId, "REPAIR", startedAt, startMs, endMs)
+                pendingPayloads[eventId] = PendingOpen(eventId, "REPAIR", startedAt, startMs, endMs, eventSummary)
                 mainHandler.postDelayed({ onPendingTimer(eventId) }, PrivacyPolicy.WINDOW_MS)
                 AppState.lastError = ""
                 AppState.elderLastReport = "待发送（3 秒确认窗口）eventId=${eventId.take(8)}"
@@ -489,7 +491,7 @@ class ElderService : Service() {
             }
             PrivacyPolicy.EventKind.URGENT -> {
                 AppState.lastError = ""
-                startUrgentSend(eventId, startedAt, startMs, endMs)
+                startUrgentSend(eventId, startedAt, startMs, endMs, eventSummary)
             }
             PrivacyPolicy.EventKind.RESOLVED, PrivacyPolicy.EventKind.DENY -> {
                 val intent = if (kind == PrivacyPolicy.EventKind.RESOLVED) "RESOLVED" else "DENY"
@@ -521,7 +523,7 @@ class ElderService : Service() {
         if (inFlightOpens.containsKey(pending.eventId)) return
         val inf = InFlightOpen(pending)
         inFlightOpens[pending.eventId] = inf
-        db.updateOutcome(pending.eventId, "sending_open", "3 秒窗口结束，正在上报固定模板")
+        db.updateOutcome(pending.eventId, "sending_open", "3 秒窗口结束，正在上报事件摘要")
         AppState.elderLastReport = "正在上报修灯提醒…"
         submitOpen(inf)
     }
@@ -540,7 +542,7 @@ class ElderService : Service() {
             topic = "REPAIR",
             intent = "OPEN",
             priority = "NORMAL",
-            summary = PrivacyPolicy.SUMMARY_REPAIR
+            summary = p.summary
         )
         val segment = ReportSegment(p.startedAt, p.startMs, p.endMs)
         normalSendExec.execute {
@@ -563,7 +565,7 @@ class ElderService : Service() {
             db.upsertLink(reminderId, eventId, "REPAIR", "ACTIVE")
             AppState.elderLastReminderId = reminderId
             val outcome = if (result.result == "DUPLICATE") "sent_duplicate" else "sent_created"
-            db.updateOutcomeAndSummary(eventId, outcome, PrivacyPolicy.SUMMARY_REPAIR, "后端已接收 reminderId=$reminderId")
+            db.updateOutcomeAndSummary(eventId, outcome, p.summary, "后端已接收 reminderId=$reminderId")
             AppState.lastError = ""
             AppState.elderLastReport = "已上报修灯提醒（${result.result}）reminderId=$reminderId"
             writeSession()
@@ -733,11 +735,11 @@ class ElderService : Service() {
         }, SEND_RETRY_MS)
     }
 
-    private fun startUrgentSend(eventId: String, startedAt: String, startMs: Long, endMs: Long) {
+    private fun startUrgentSend(eventId: String, startedAt: String, startMs: Long, endMs: Long, summary: String) {
         if (inFlightUrgents.containsKey(eventId)) return
-        val inf = InFlightUrgent(eventId, startedAt, startMs, endMs)
+        val inf = InFlightUrgent(eventId, startedAt, startMs, endMs, summary)
         inFlightUrgents[eventId] = inf
-        db.updateOutcomeAndSummary(eventId, "sending_urgent", PrivacyPolicy.SUMMARY_URGENT, "紧急求助：立即发送最小模板")
+        db.updateOutcomeAndSummary(eventId, "sending_urgent", summary, "紧急求助：立即发送事件摘要")
         AppState.elderLastReport = "正在立即发送安全求助…"
         submitUrgent(inf)
     }
@@ -755,7 +757,7 @@ class ElderService : Service() {
             topic = "URGENT",
             intent = "ALERT",
             priority = "URGENT",
-            summary = PrivacyPolicy.SUMMARY_URGENT
+            summary = inf.summary
         )
         val segment = ReportSegment(inf.startedAt, inf.startMs, inf.endMs)
         urgentSendExec.execute {
@@ -770,9 +772,9 @@ class ElderService : Service() {
 
     private fun onUrgentResult(eventId: String, result: VoiceReportResult) {
         if (!running) return
-        inFlightUrgents.remove(eventId) ?: return
+        val inf = inFlightUrgents.remove(eventId) ?: return
         if (result.result == "CREATED" || result.result == "DUPLICATE") {
-            db.updateOutcomeAndSummary(eventId, "sent_created", PrivacyPolicy.SUMMARY_URGENT, "安全求助已由后端接收 reminderId=${result.reminderId ?: "-"}")
+            db.updateOutcomeAndSummary(eventId, "sent_created", inf.summary, "安全求助已由后端接收 reminderId=${result.reminderId ?: "-"}")
             AppState.lastError = ""
             AppState.elderLastReport = "已立即发送安全求助（${result.result}）"
         } else {
@@ -785,7 +787,7 @@ class ElderService : Service() {
     private fun onUrgentFailure(eventId: String, error: Exception) {
         if (!running) return
         val inf = inFlightUrgents[eventId] ?: return
-        val next = InFlightUrgent(inf.eventId, inf.startedAt, inf.startMs, inf.endMs, inf.attempts + 1)
+        val next = InFlightUrgent(inf.eventId, inf.startedAt, inf.startMs, inf.endMs, inf.summary, inf.attempts + 1)
         inFlightUrgents[eventId] = next
         val msg = error.message?.take(100) ?: "网络错误"
         db.updateOutcome(eventId, "send_failed_retrying", "紧急求助上报失败，${SEND_RETRY_MS / 1000} 秒后同一 eventId 重试（第 ${next.attempts} 次）")

@@ -24,7 +24,7 @@ data class QuestionVerdict(
  * 问小安的危险问题分析与子女端推送：
  * - 模型按提示返回 {"answer":"...","danger":true/false}，优先采用模型对问题的分析；
  * - 模型没有按 JSON 返回或调用失败时，用本地高置信危险信号兜底，避免漏报现实危险；
- * - 危险问题只向子女端推送既有固定模板 ALERT（不含提问原文），复用 /api/v1/voice/reports。
+ * - 危险问题只向子女端推送既有事件摘要 ALERT（不含提问原文），复用 /api/v1/voice/reports。
  */
 object QuestionSafety {
     const val SOURCE = "elder_question"
@@ -172,15 +172,15 @@ object QuestionSafety {
         else -> "本次提问未完成。"
     }
 
-    /** 固定模板 + 紧急字段：不携带提问原文。 */
-    fun buildAlertRequest(eventId: String): VoiceReportRequest = VoiceReportRequest(
+    /** 事件摘要 + 紧急字段：不携带提问原文。 */
+    fun buildAlertRequest(eventId: String, question: String = ""): VoiceReportRequest = VoiceReportRequest(
         eventId = eventId,
         sessionId = eventId,
         needReminder = true,
         topic = "URGENT",
         intent = "ALERT",
         priority = "URGENT",
-        summary = PrivacyPolicy.SUMMARY_URGENT,
+        summary = EventSummary.urgent(question),
         source = SOURCE
     )
 
@@ -193,16 +193,16 @@ object QuestionSafety {
     }
 
     /**
-     * 推送危险提醒到子女端（只发固定模板，不发提问原文）。
+     * 推送危险提醒到子女端（只发事件摘要，不发提问原文）。
      * 网络错误或服务端 5xx 时用同一 eventId 重试（后端按 eventId 幂等）；4xx 不重试。
      */
-    fun pushDanger(config: AppConfig, maxAttempts: Int = 3, backoffMs: Long = 1200L): Boolean {
+    fun pushDanger(config: AppConfig, maxAttempts: Int = 3, backoffMs: Long = 1200L, question: String = ""): Boolean {
         if (!canPush(config)) return false
         val eventId = UUID.randomUUID().toString()
         val now = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
             .apply { timeZone = TimeZone.getTimeZone("UTC") }
             .format(Date())
-        val request = buildAlertRequest(eventId)
+        val request = buildAlertRequest(eventId, question)
         val segment = ReportSegment(now, 0L, 0L)
         val attempts = maxAttempts.coerceAtLeast(1)
         for (attempt in 0 until attempts) {
